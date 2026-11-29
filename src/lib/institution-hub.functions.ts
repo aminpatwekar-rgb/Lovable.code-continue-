@@ -104,10 +104,31 @@ export const getInstitutionHubData = createServerFn({ method: "GET" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
-    const { data: institutionRows, error: institutionsError } = await admin
+    let institutionScopeId: string | null = null;
+    let institutionScopeName: string | null = null;
+    if (!isAdmin) {
+      const { data: scopeProfile, error: scopeProfileError } = await admin
+        .from("profiles")
+        .select("institution, institution_id")
+        .eq("id", context.userId)
+        .maybeSingle();
+      if (scopeProfileError) throw new Error("Could not load your institution assignment.");
+      institutionScopeId = typeof scopeProfile?.institution_id === "string" ? scopeProfile.institution_id : null;
+      institutionScopeName = String(scopeProfile?.institution ?? "").trim() || null;
+      if (!institutionScopeId && !institutionScopeName) {
+        throw new Error("Your account is not assigned to an institution. Contact the platform administrator.");
+      }
+    }
+    let institutionQuery = admin
       .from("institutions")
       .select("id, name, code, city")
       .order("name", { ascending: true });
+    if (!isAdmin) {
+      institutionQuery = institutionScopeId
+        ? institutionQuery.eq("id", institutionScopeId)
+        : institutionQuery.ilike("name", institutionScopeName!.replace(/[%_\\]/g, "\\$&"));
+    }
+    const { data: institutionRows, error: institutionsError } = await institutionQuery;
     if (institutionsError) throw new Error("Could not load the institution directory.");
 
     const allInstitutions = (institutionRows ?? []) as HubInstitution[];

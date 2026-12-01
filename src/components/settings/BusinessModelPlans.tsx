@@ -282,8 +282,8 @@ export function BusinessModelPlans() {
       </Dialog>
 
       <p className="text-xs text-muted-foreground">
-        Plan access is checked by ONYX on the server. Online payment activation is not available
-        yet, so paid-plan checkout remains disabled until live billing and payment verification are configured.
+        Payments are processed securely by Razorpay. Each purchase gives 30 days of access and is
+        activated only after ONYX verifies the payment with Razorpay.
       </p>
     </div>
   );

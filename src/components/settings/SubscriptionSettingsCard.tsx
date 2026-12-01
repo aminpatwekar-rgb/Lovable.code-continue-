@@ -8,16 +8,15 @@ export function SubscriptionSettingsCard() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <CardTitle>ONYX Subscription</CardTitle>
-            <CardDescription>Paid subscriptions are not available yet.</CardDescription>
+            <CardDescription>Prepaid plans, 30 days per purchase.</CardDescription>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-            <ShieldCheck className="size-3.5" /> Billing setup pending
+            <ShieldCheck className="size-3.5" /> Secured by Razorpay
           </span>
         </div>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
-        No payment will be taken and no paid plan will be activated until live Razorpay order
-        creation, server-side payment verification and subscription activation are configured.
+        Buy a plan below. Your plan activates once Razorpay confirms the payment, and it does not renew automatically.
         Contact workonyx.support@gmail.com for plan enquiries.
       </CardContent>
     </Card>

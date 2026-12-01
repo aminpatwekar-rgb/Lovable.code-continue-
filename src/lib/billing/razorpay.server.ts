@@ -9,7 +9,7 @@ const DIRECT_URL = "https://api.razorpay.com/v1";
  */
 export function razorpayEnv() {
   const keyId = process.env["RAZORPAY_KEY_ID"];
-  const keySecret = process.env["RAZORPAY_KEY_SECRET"];
+  const keySecret = process.env["RAZORPAY_KEY_SECRET"] ?? process.env["RAZORPAY_SECRET_KEY"];
   if (keyId && keySecret) {
     return { mode: "direct" as const, keyId, keySecret, live: keyId.startsWith("rzp_live_") };
   }

@@ -13,6 +13,9 @@ const idOnly = (input: { id: string }) => {
 
 async function safeSend(template: string, to: string | null | undefined, data: Record<string, unknown>, key: string) {
   if (!to) return false;
+  // Teacher-written text is plain-text only and length-bounded in outbound email.
+  data = Object.fromEntries(Object.entries(data).map(([k, v]) =>
+    [k, typeof v === "string" ? v.replace(/[<>]/g, "").replace(/https?:\/\/\S+/gi, "").slice(0, 120) : v]));
   try {
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const r = await sendTemplateEmail(template, to, { templateData: data, idempotencyKey: key });

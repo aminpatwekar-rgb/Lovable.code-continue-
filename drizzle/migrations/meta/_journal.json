@@ -183,6 +183,13 @@
       "when": 1795931377224,
       "tag": "0025_submission_insert_strip_grades_always",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796376179476,
+      "tag": "0026_security_suspended_users_attendance_reminders",
+      "breakpoints": true
     }
   ]
 }

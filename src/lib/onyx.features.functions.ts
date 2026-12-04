@@ -179,7 +179,7 @@ export const getPlanSummary = createServerFn({ method: "GET" })
     const db = supabaseAdmin as any;
     const [{ data: code, error: codeError }, { data: plans, error: plansError }, { data: storage, error: storageError }, { data: isAdmin, error: adminError }] = await Promise.all([
       db.rpc("current_plan_code", { _user_id: context.userId }),
-      db.from("billing_plans").select("code,name,monthly_price_inr,annual_price_inr,limits,features").order("monthly_price_inr"),
+      db.from("billing_plans").select("code,name,monthly_price_inr,annual_price_inr,limits,features").eq("active", true).order("monthly_price_inr"),
       db.rpc("get_storage_usage", { _user_id: context.userId }),
       db.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
     ]);

@@ -36,7 +36,7 @@ export const createTestOrder = createServerFn({ method: "POST" })
     const order = await razorpay("orders", {
       method: "POST",
       body: {
-        amount: data.amountPaise,
+        amount: MIN_PAISE, // fixed ₹1 test amount; client value is not trusted
         currency: "INR",
         receipt: `test_${Date.now()}`,
         notes: { purpose: "test-checkout", userId: context.userId },

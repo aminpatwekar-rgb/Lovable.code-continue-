@@ -31,6 +31,18 @@ async function loadAttempt(attemptId: string, userId: string) {
   if (quizError) throw new Error(quizError.message);
   if (!quiz) throw new Error("Quiz not found.");
 
+  const [{ data: roles, error: rolesError }, { data: profile, error: profileError }] =
+    await Promise.all([
+      supabaseAdmin.from("user_roles").select("role").eq("user_id", userId),
+      supabaseAdmin.from("profiles").select("is_active").eq("id", userId).maybeSingle(),
+    ]);
+  if (rolesError) throw new Error(rolesError.message);
+  if (profileError) throw new Error(profileError.message);
+  const roleSet = new Set((roles ?? []).map((r) => r.role as string));
+  if (!profile?.is_active || (!roleSet.has("teacher") && !roleSet.has("admin"))) {
+    throw new Error("You are not allowed to grade this attempt.");
+  }
+
   if (quiz.teacher_id !== userId) {
     const [{ data: admin, error: roleError }, { data: coTeacher, error: coTeacherError }] =
       await Promise.all([

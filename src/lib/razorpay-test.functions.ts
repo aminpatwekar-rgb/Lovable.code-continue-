@@ -22,14 +22,13 @@ async function assertAdmin(context: AdminCtx) {
 }
 
 const MIN_PAISE = 100;
-const MAX_PAISE = 100_000; // ₹1,000 cap for test orders
 
 export const createTestOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ amountPaise: z.number().int().min(MIN_PAISE).max(MAX_PAISE) }).parse(d),
+    z.object({ amountPaise: z.literal(MIN_PAISE) }).parse(d),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ context }) => {
     await assertAdmin(context as unknown as AdminCtx);
     const { razorpay, razorpayEnv } = await import("@/lib/billing/razorpay.server");
     const env = razorpayEnv();

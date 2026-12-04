@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,20 +17,14 @@ const TONE = {
 } as const;
 
 function TestCheckoutCard() {
-  const [rupees, setRupees] = useState("1");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const create = useServerFn(createTestOrder);
   const verify = useServerFn(verifyTestPayment);
 
-  const amountPaise = Math.round(Number(rupees) * 100);
-  const validAmount = Number.isFinite(amountPaise) && amountPaise >= 100 && amountPaise <= 100_000;
+  const amountPaise = 100;
 
   async function pay() {
-    if (!validAmount) {
-      toast.error("Enter an amount between ₹1 and ₹1,000.");
-      return;
-    }
     setBusy(true);
     setResult(null);
     try {
@@ -45,7 +38,7 @@ function TestCheckoutCard() {
         amount: order.amount,
         currency: order.currency,
         name: "ONYX · Test checkout",
-        description: "Test payment (no real money)",
+        description: "₹1 test payment (no plan activated)",
         handler: async (res: RazorpayHandlerResponse) => {
           try {
             const v = await verify({ data: res });
@@ -110,15 +103,12 @@ function TestCheckoutCard() {
           <Input
             id="rzp-test-amount"
             type="number"
-            min={1}
-            max={1000}
-            step={1}
-            value={rupees}
-            onChange={(e) => setRupees(e.target.value)}
+            value={1}
+            readOnly
           />
         </div>
-        <Button type="button" disabled={busy || !validAmount} onClick={() => void pay()}>
-          {busy ? "Working…" : `Pay ₹${validAmount ? amountPaise / 100 : "—"} (test)`}
+        <Button type="button" disabled={busy} onClick={() => void pay()}>
+          {busy ? "Working…" : "Pay ₹1 (test)"}
         </Button>
         <div className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
           <p className="font-medium text-foreground">Test credentials</p>

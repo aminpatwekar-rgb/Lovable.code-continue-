@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assignmentEmailText } from "./email-templates/assignment-text";
 
 // Each function verifies the caller caused the event before emailing. Sends are
 // best-effort: a failed email never breaks the action that triggered it.
@@ -13,9 +14,6 @@ const idOnly = (input: { id: string }) => {
 
 async function safeSend(template: string, to: string | null | undefined, data: Record<string, unknown>, key: string) {
   if (!to) return false;
-  // Teacher-written text is plain-text only and length-bounded in outbound email.
-  data = Object.fromEntries(Object.entries(data).map(([k, v]) =>
-    [k, typeof v === "string" ? v.replace(/[<>]/g, "").replace(/https?:\/\/\S+/gi, "").slice(0, 120) : v]));
   try {
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const r = await sendTemplateEmail(template, to, { templateData: data, idempotencyKey: key });
@@ -66,7 +64,8 @@ export const emailAssignmentPosted = createServerFn({ method: "POST" })
     for (const sid of ids) {
       const p = people.get(sid);
       const ok = await safeSend("assignment-posted", p?.email, {
-        name: p?.full_name, title: a.title, dueDate: a.due_date, className: a.classes?.name, assignmentId: a.id,
+        name: p?.full_name, title: assignmentEmailText(a.title), dueDate: a.due_date,
+        className: assignmentEmailText(a.classes?.name), assignmentId: a.id,
       }, `assignment-posted-${a.id}-${sid}`);
       if (ok) sent++;
     }

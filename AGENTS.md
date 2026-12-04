@@ -13,3 +13,5 @@
 
 - Razorpay checkout uses authenticated TanStack server functions and direct HTTP calls; the secret key must remain server-only because order creation and signature verification are trust boundaries.
 - Route failures use a shared page error boundary with document reload for missing modules, because retrying a cached failed import cannot recover an outdated deployment chunk.
+- Class-resource reads and class creation require the caller-active database predicate, because suspension leaves roles and memberships in place.
+- Assignment notice text filtering applies only to teacher-written title and class labels, because unrelated email metadata must remain unchanged.

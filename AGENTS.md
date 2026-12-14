@@ -15,3 +15,5 @@
 - Route failures use a shared page error boundary with document reload for missing modules, because retrying a cached failed import cannot recover an outdated deployment chunk.
 - Class-resource reads and class creation require the caller-active database predicate, because suspension leaves roles and memberships in place.
 - Assignment notice text filtering applies only to teacher-written title and class labels, because unrelated email metadata must remain unchanged.
+- Public pricing and authenticated pricing share a client-safe display catalogue to avoid divergent prices and allowances; it never replaces server-side entitlement enforcement.
+- Public information pages use a shared layout, footer and per-page metadata helper so navigation and social titles remain consistent.

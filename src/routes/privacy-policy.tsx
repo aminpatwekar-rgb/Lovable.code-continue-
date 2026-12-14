@@ -3,6 +3,7 @@ import { breadcrumbLd, canonicalLink, jsonLd } from "@/lib/seo";
 import { ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { OnyxMark } from "@/components/landing/OnyxMark";
+import { PublicFooter } from "@/components/public/PublicLayout";
 
 const PRIVACY_EMAIL = "workonyx.support@gmail.com";
 
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/privacy-policy")({
       { property: "og:title", content: "Privacy Policy — ONYX" },
       { property: "og:description", content: "How ONYX collects, uses, shares and protects personal information." },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/privacy-policy")],
     scripts: [
@@ -80,7 +82,7 @@ function PrivacyPolicyPage() {
                 and how you can contact us about your information.
               </p>
             </div>
-            <p className="shrink-0 text-xs text-muted-foreground">Effective: 24 November 2026</p>
+            <p className="shrink-0 text-xs text-muted-foreground">Updated: 14 December 2026</p>
           </div>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -244,6 +246,9 @@ function PrivacyPolicyPage() {
               </PolicySection>
 
               <PolicySection id="browser" title="7. Cookies and browser storage">
+                <p>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</p>
+                <p>We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn’t identify you. We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal.</p>
+                <p>Visitor statistics also include where visitors came from, their country, browser, operating system and device type. The analytics uses no cookies, stores nothing on your device, doesn’t keep IP addresses and doesn’t identify visitors. Detailed data is kept for 90 days and daily summaries for a year. Lovable collects this data for us. <a href="https://lovable.dev/privacy" className="text-primary hover:underline">Lovable’s privacy policy</a> explains how it handles it.</p>
                 <p>
                   ONYX uses browser storage and session technologies to keep users signed in, remember
                   session confirmation, preserve an institution join link during the sign-in flow, and
@@ -307,10 +312,10 @@ function PrivacyPolicyPage() {
                   Our current service integrations include Lovable Cloud for hosting and cloud-backed
                   platform services, Google for Gemini AI features and optional Google sign-in, and
                   Lovable's managed email service for supported transactional notifications. The
-                  codebase also contains a Razorpay checkout labelled for test-mode verification only:
-                  it is not currently used by ONYX to activate or manage live subscriptions. If you use
-                  a test checkout, Razorpay may process checkout information in its test environment
-                  under its own terms.
+                  platform uses Razorpay to process prepaid plan payments. Razorpay handles checkout
+                  and payment information under its own terms; ONYX stores order references and verified
+                  payment status to activate plan access. The platform-admin ₹1 payment check does not
+                  activate a subscription and may use live credentials.
                 </p>
                 <p>
                   These providers process information under their own service terms and privacy
@@ -347,7 +352,7 @@ function PrivacyPolicyPage() {
               </PolicySection>
 
               <p className="border-t border-border/60 py-6 text-xs leading-6 text-muted-foreground">
-                This policy describes ONYX's current product practices as of 24 November 2026. It is not
+                This policy describes ONYX's current product practices as of 14 December 2026. It is not
                 a substitute for advice from a qualified legal professional. Institutions may have
                 additional privacy obligations for records they control.
               </p>
@@ -356,16 +361,7 @@ function PrivacyPolicyPage() {
         </div>
       </main>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>ONYX — Online Network for Yielding Xcellence.</span>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link to="/" className="hover:text-foreground">Home</Link>
-            <a href="mailto:workonyx.support@gmail.com" className="hover:text-foreground">Privacy contact</a>
-            <span>© 2026 ONYX</span>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

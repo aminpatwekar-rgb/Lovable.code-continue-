@@ -26,3 +26,9 @@
 - [ ] Apply backend migrations and create storage buckets
 - [ ] Verify typecheck, production build, and key browser flows
 - [ ] Produce requested file-by-file implementation report
+
+## Public pricing and landing page
+- [ ] Add approved public pricing and navigation
+- [ ] Add product workflow previews
+- [ ] Add Terms, refund information, and Contact pages
+- [ ] Validate public pages and save changes

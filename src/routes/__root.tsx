@@ -94,8 +94,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "ONYX — One platform for every classroom" },
       { property: "og:title", content: "ONYX — One platform for every classroom" },
       { property: "og:site_name", content: "ONYX" },
-      { property: "og:image", content: "https://workonyx.org/icon-512.png" },
-      { name: "twitter:image", content: "https://workonyx.org/icon-512.png" },
       {
         name: "description",
         content:

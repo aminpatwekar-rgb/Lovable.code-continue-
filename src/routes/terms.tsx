@@ -51,7 +51,7 @@ function TermsPage() {
       </PolicySection>
       <PolicySection title="4. Plans and payments">
         <p>
-          SPARK is free. CORE, ORBIT and NEXUS are prepaid plans providing 30 days of access per
+          SPARK is free. CORE and ORBIT are prepaid plans providing 30 days of access per
           verified purchase. Prices and allowances are shown on the{" "}
           <Link to="/pricing" className="text-primary underline">
             pricing page

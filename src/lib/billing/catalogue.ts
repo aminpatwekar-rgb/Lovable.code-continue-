@@ -4,7 +4,6 @@ export const catalogueLimits = {
   spark: { storageBytes: 524288000, studentsPerClass: 30, questionBankTotal: 50 },
   core: { storageBytes: 1073741824, studentsPerClass: 60, questionBankTotal: 200 },
   orbit: { storageBytes: 10737418240, studentsPerClass: 100, questionBankTotal: -1 },
-  nexus: { storageBytes: 32212254720, studentsPerClass: 100, questionBankTotal: -1 },
 } as const;
 
 function storageLabel(bytes: number) {
@@ -185,55 +184,6 @@ export const plans: Plan[] = [
         title: "Everything in CORE",
         description:
           "Includes the CORE plan's resources, announcements, discussions, submissions, grading and unlimited manual assignments and quizzes.",
-      },
-    ],
-  },
-  {
-    code: "nexus",
-    name: "NEXUS",
-    price: 9999,
-    description: "Departmental Federation & Oversight",
-    classes: "30 classes",
-    students: `${catalogueLimits.nexus.studentsPerClass} students/class`,
-    storage: storageLabel(catalogueLimits.nexus.storageBytes),
-    ai: "1,000 AI quiz questions/month",
-    features: [
-      "Everything in ORBIT",
-      "Department-level oversight and analytics",
-      "Expanded multi-cohort administration",
-      "Priority support for larger deployments",
-    ],
-    details: [
-      {
-        title: "30 classes · 100 students/class",
-        description:
-          "Support a larger multi-class deployment with up to 100 students in each class.",
-      },
-      {
-        title: "30 GB cloud storage",
-        description: "A larger storage allowance for materials and submitted work across classes.",
-      },
-      {
-        title: "1,000 AI quiz questions/month",
-        description: "Generate up to 1,000 quiz questions with AI each month.",
-      },
-      {
-        title: "Department-level oversight and analytics",
-        description:
-          "Designed for wider oversight of teaching activity and performance across cohorts.",
-      },
-      {
-        title: "Expanded administration",
-        description: "Coordinate a larger multi-cohort setup with broader administrative needs.",
-      },
-      {
-        title: "Priority support",
-        description: "Includes priority support positioning for larger deployments.",
-      },
-      {
-        title: "Everything in ORBIT",
-        description:
-          "Includes ORBIT's advanced grading, rubrics, attendance and quiz controls, along with CORE and SPARK features.",
       },
     ],
   },

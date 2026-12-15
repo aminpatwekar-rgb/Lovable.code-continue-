@@ -5,17 +5,16 @@ const now = new Date("2026-01-01T00:00:00Z");
 const day = 86_400_000;
 
 describe("prepaid billing rules", () => {
-  it("only CORE, ORBIT and NEXUS can be bought online", () => {
+  it("only CORE and ORBIT can be bought online", () => {
     expect(isPaidPlanCode("core")).toBe(true);
     expect(isPaidPlanCode("orbit")).toBe(true);
-    expect(isPaidPlanCode("nexus")).toBe(true);
+    expect(isPaidPlanCode("nexus")).toBe(false);
     expect(isPaidPlanCode("spark")).toBe(false);
     expect(isPaidPlanCode("apex")).toBe(false);
   });
   it("prices convert to paise", () => {
     expect(toPaise(499)).toBe(49900);
     expect(toPaise(2499)).toBe(249900);
-    expect(toPaise(9999)).toBe(999900);
   });
   it("new purchase gives 30 days from now", () => {
     expect(nextExpiry(now, null, "core").getTime()).toBe(now.getTime() + 30 * day);

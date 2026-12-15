@@ -1,5 +1,5 @@
 // Client-safe billing rules for prepaid 30-day plans.
-export const PAID_PLAN_CODES = ["core", "orbit", "nexus"] as const;
+export const PAID_PLAN_CODES = ["core", "orbit"] as const;
 export type PaidPlanCode = (typeof PAID_PLAN_CODES)[number];
 export const PERIOD_DAYS = 30;
 

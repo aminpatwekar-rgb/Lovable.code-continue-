@@ -17,3 +17,6 @@
 - Assignment notice text filtering applies only to teacher-written title and class labels, because unrelated email metadata must remain unchanged.
 - Public pricing and authenticated pricing share a client-safe display catalogue to avoid divergent prices and allowances; it never replaces server-side entitlement enforcement.
 - Public information pages use a shared layout, footer and per-page metadata helper so navigation and social titles remain consistent.
+- Suspension read guards must be restrictive where FOR ALL policies also grant reads, so permissive policies cannot bypass suspension.
+- Class-resource registration derives sizes and ownership from stored objects, never caller-provided size metadata.
+- Database security regression fixtures run only in an explicitly opted-in disposable localhost database, never in Lovable Cloud.

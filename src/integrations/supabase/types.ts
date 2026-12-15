@@ -2327,6 +2327,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      can_award_class_points: {
+        Args: { _class_id: string; _student_id: string }
+        Returns: boolean
+      }
       can_view_announcement: {
         Args: { _announcement_id: string; _user_id: string }
         Returns: boolean

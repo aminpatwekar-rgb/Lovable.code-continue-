@@ -1,5 +1,12 @@
 # Roadmap
 
+## Selected December security findings
+- [x] Apply enrolled-student point awards, suspension read guards, and class restoration limits
+- [x] Validate resource file ownership and actual sizes at registration
+- [x] Run isolated database regression tests and verify applied policies (14 passed; no real accounts changed)
+- [ ] Complete raw class-resource upload quota enforcement — awaiting approval to replace direct uploads with a controlled upload flow
+- [ ] Restrict roster invitation recipients — awaiting approved institution recipient rules to avoid breaking onboarding
+
 - [x] Apply only selected security fixes for account suspension, attendance, reminders, plans, and test payment amount
 - [x] Validate selected fixes with focused tests and read-back checks; signed-in UI check blocked by account onboarding
 - [ ] Resolve teacher eligibility finding — awaiting confirmation whether approval replaces onboarding self-selection

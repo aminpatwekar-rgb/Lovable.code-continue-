@@ -3,7 +3,7 @@ export type FeatureDetail = { title: string; description: string };
 export const catalogueLimits = {
   spark: { storageBytes: 524288000, studentsPerClass: 30, questionBankTotal: 50 },
   core: { storageBytes: 1073741824, studentsPerClass: 60, questionBankTotal: 200 },
-  orbit: { storageBytes: 8589934592, studentsPerClass: 100, questionBankTotal: -1 },
+  orbit: { storageBytes: 10737418240, studentsPerClass: 100, questionBankTotal: -1 },
   nexus: { storageBytes: 32212254720, studentsPerClass: 100, questionBankTotal: -1 },
 } as const;
 
@@ -137,6 +137,7 @@ export const plans: Plan[] = [
       "Advanced grading and rubric grading",
       "Attendance and classroom management tools",
       "Quiz controls and proctoring features",
+      "Advanced analytics, progress reports and CSV import",
     ],
     featured: true,
     details: [
@@ -145,7 +146,7 @@ export const plans: Plan[] = [
         description: "Manage multiple cohorts with capacity for up to 100 students in each class.",
       },
       {
-        title: "8 GB cloud storage",
+        title: "10 GB cloud storage",
         description:
           "More space for course resources, assignment attachments and student submissions.",
       },
@@ -170,6 +171,15 @@ export const plans: Plan[] = [
       {
         title: "Proctoring features",
         description: "Access the plan's proctoring-oriented quiz controls where supported in ONYX.",
+      },
+      {
+        title: "Advanced analytics and progress reports",
+        description:
+          "Track class performance with deeper analytics and generate progress reports for students and classes.",
+      },
+      {
+        title: "CSV import",
+        description: "Bring in students and other data in bulk from CSV files.",
       },
       {
         title: "Everything in CORE",

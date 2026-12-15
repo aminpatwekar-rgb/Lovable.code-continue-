@@ -13,8 +13,8 @@ describe("approved ONYX display catalogue", () => {
   it("uses the approved CORE 1GB storage", () => {
     expect(catalogueLimits.core.storageBytes).toBe(1073741824);
   });
-  it("uses the approved ORBIT 8GB storage", () => {
-    expect(catalogueLimits.orbit.storageBytes).toBe(8589934592);
+  it("uses the approved ORBIT 10GB storage", () => {
+    expect(catalogueLimits.orbit.storageBytes).toBe(10737418240);
   });
   it("uses the approved NEXUS 30GB storage", () => {
     expect(catalogueLimits.nexus.storageBytes).toBe(32212254720);

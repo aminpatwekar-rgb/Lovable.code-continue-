@@ -28,7 +28,7 @@
 - [ ] Produce requested file-by-file implementation report
 
 ## Public pricing and landing page
-- [ ] Add approved public pricing and navigation
-- [ ] Add product workflow previews
-- [ ] Add Terms, refund information, and Contact pages
-- [ ] Validate public pages and save changes
+- [x] Add approved public pricing and navigation
+- [x] Add product workflow previews
+- [x] Add Terms, refund information, and Contact pages
+- [x] Validate public pages and save changes

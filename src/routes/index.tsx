@@ -21,14 +21,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  canonicalLink,
-  faqLd,
-  jsonLd,
-  ORGANIZATION_LD,
-  SOFTWARE_LD,
-  WEBSITE_LD,
-} from "@/lib/seo";
+import { canonicalLink, faqLd, jsonLd, ORGANIZATION_LD, SOFTWARE_LD, WEBSITE_LD } from "@/lib/seo";
 import { AuroraBackdrop, HeroPreview, Reveal, SpotlightCard } from "@/components/landing/LandingFx";
 import { PricingTable } from "@/components/public/PricingTable";
 import { PublicFooter } from "@/components/public/PublicLayout";
@@ -133,13 +126,23 @@ function Landing() {
           <OnyxMark className="h-7 w-auto" />
         </div>
         <nav aria-label="Explore ONYX" className="hidden items-center gap-1 md:flex">
-          <Button asChild variant="ghost" size="sm"><a href="#features">Features</a></Button>
-          <Button asChild variant="ghost" size="sm"><a href="#demo">Try the editor</a></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/pricing">Pricing</Link></Button>
-          <Button asChild variant="ghost" size="sm"><a href="#faq">FAQ</a></Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#features">Features</a>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#demo">Try the editor</a>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/pricing">Pricing</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#faq">FAQ</a>
+          </Button>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="md:hidden"><Link to="/pricing">Pricing</Link></Button>
+          <Button asChild variant="ghost" size="sm" className="md:hidden">
+            <Link to="/pricing">Pricing</Link>
+          </Button>
           <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
             {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
@@ -255,11 +258,23 @@ function Landing() {
         <WorkflowPreviews />
 
         <section id="pricing" className="scroll-mt-24 pb-20" aria-labelledby="pricing-heading">
-          <div className="mb-8 max-w-2xl"><p className="text-sm font-medium text-primary">ONYX plans</p><h2 id="pricing-heading" className="mt-3 text-3xl font-semibold sm:text-4xl">Start free. Grow on your terms.</h2><p className="mt-3 text-muted-foreground">From a first classroom to an institution-wide rollout.</p></div>
+          <div className="mb-8 max-w-2xl">
+            <p className="text-sm font-medium text-primary">ONYX plans</p>
+            <h2 id="pricing-heading" className="mt-3 text-3xl font-semibold sm:text-4xl">
+              Start free. Grow on your terms.
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              From a first classroom to an institution-wide rollout.
+            </p>
+          </div>
           <PricingTable />
         </section>
 
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 pb-20" aria-labelledby="faq-heading">
+        <section
+          id="faq"
+          className="mx-auto max-w-3xl scroll-mt-24 pb-20"
+          aria-labelledby="faq-heading"
+        >
           <h2
             id="faq-heading"
             className="text-center text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"

@@ -20,3 +20,4 @@
 - Suspension read guards must be restrictive where FOR ALL policies also grant reads, so permissive policies cannot bypass suspension.
 - Class-resource registration derives sizes and ownership from stored objects, never caller-provided size metadata.
 - Database security regression fixtures run only in an explicitly opted-in disposable localhost database, never in Lovable Cloud.
+- Confirmed onboarding roles are protected by a database trigger because self-service profile edits must never reopen Teacher/Student selection; first-time confirmation and administrator-managed changes remain allowed.

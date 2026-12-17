@@ -7,6 +7,7 @@ END $$;
 CREATE SCHEMA auth;
 CREATE SCHEMA storage;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('test.uid',true),'')::uuid $$;
+CREATE FUNCTION storage.foldername(text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$ SELECT string_to_array($1,'/') $$;
 CREATE TABLE profiles (id uuid PRIMARY KEY, is_active boolean NOT NULL);
 CREATE TABLE user_roles (user_id uuid, role text);
 CREATE TABLE classes (id uuid PRIMARY KEY, teacher_id uuid, archived boolean DEFAULT false);
@@ -37,7 +38,7 @@ CREATE POLICY attendance_write ON attendance_records FOR ALL TO authenticated US
 CREATE POLICY objects_read ON storage.objects FOR SELECT TO authenticated USING (true);
 GRANT USAGE ON SCHEMA public,auth,storage TO authenticated;
 GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA public TO authenticated;
-GRANT SELECT ON storage.objects TO authenticated;
+GRANT SELECT,INSERT ON storage.objects TO authenticated;
 INSERT INTO profiles VALUES ('00000000-0000-0000-0000-000000000001',true),('00000000-0000-0000-0000-000000000002',true),('00000000-0000-0000-0000-000000000003',false),('00000000-0000-0000-0000-000000000004',true);
 INSERT INTO user_roles VALUES ('00000000-0000-0000-0000-000000000001','teacher'),('00000000-0000-0000-0000-000000000003','admin'),('00000000-0000-0000-0000-000000000004','admin');
 INSERT INTO classes VALUES ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001',false),('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',true);

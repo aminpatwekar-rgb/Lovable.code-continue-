@@ -204,6 +204,13 @@
       "when": 1797484254843,
       "tag": "0028_lock_confirmed_account_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797491707156,
+      "tag": "0029_enforce_class_resource_upload_quota",
+      "breakpoints": true
     }
   ]
 }

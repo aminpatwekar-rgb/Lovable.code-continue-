@@ -36,6 +36,7 @@ describe.skipIf(!url)("selected December database security rules", () => {
         "utf8",
       ),
     );
+    sql(readFileSync("drizzle/migrations/0029_enforce_class_resource_upload_quota.sql", "utf8"));
   });
   it("allows points for an enrolled student", () => {
     expect(
@@ -133,5 +134,49 @@ describe.skipIf(!url)("selected December database security rules", () => {
         `BEGIN; UPDATE storage.objects SET metadata='{"size":101}' WHERE bucket_id='class-resources'; SET LOCAL test.uid='${teacher}'; SET LOCAL ROLE authenticated; INSERT INTO class_resources(class_id,uploader_id,storage_path,size_bytes) VALUES ('${klass}','${teacher}','${klass}/file',-999); ROLLBACK;`,
       ),
     ).toThrow();
+  });
+  it("allows a direct class-resource upload within the remaining quota", () => {
+    expect(
+      asUser(
+        teacher,
+        `INSERT INTO storage.objects VALUES ('class-resources','${klass}/within-quota','${teacher}',NULL,'{"size":60}')`,
+      ),
+    ).toContain("INSERT 0 1");
+  });
+  it("rejects a direct class-resource upload above the remaining quota", () => {
+    expect(() =>
+      asUser(
+        teacher,
+        `INSERT INTO storage.objects VALUES ('class-resources','${klass}/above-quota','${teacher}',NULL,'{"size":61}')`,
+      ),
+    ).toThrow("Storage limit reached");
+  });
+  it("rejects forged or missing direct-upload sizes", () => {
+    expect(() =>
+      asUser(
+        teacher,
+        `INSERT INTO storage.objects VALUES ('class-resources','${klass}/forged','${teacher}',NULL,'{"size":-1}')`,
+      ),
+    ).toThrow("Invalid file size");
+    expect(() =>
+      asUser(
+        teacher,
+        `INSERT INTO storage.objects VALUES ('class-resources','${klass}/missing-size','${teacher}',NULL,'{}')`,
+      ),
+    ).toThrow("Invalid file size");
+  });
+  it("denies direct uploads by students and preserves the administrator exception", () => {
+    expect(() =>
+      asUser(
+        student,
+        `INSERT INTO storage.objects VALUES ('class-resources','${klass}/student-upload','${student}',NULL,'{"size":1}')`,
+      ),
+    ).toThrow("row-level security policy");
+    expect(
+      asUser(
+        admin,
+        `INSERT INTO storage.objects VALUES ('class-resources','${klass}/admin-upload','${admin}',NULL,'{"size":1000}')`,
+      ),
+    ).toContain("INSERT 0 1");
   });
 });

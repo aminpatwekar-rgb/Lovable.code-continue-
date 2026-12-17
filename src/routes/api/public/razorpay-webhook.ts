@@ -1,20 +1,39 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  razorpayOrderIdFromWebhook,
+  verifyRazorpayWebhookSignature,
+} from "@/lib/billing/razorpay-webhook.server";
 
-// Public: never trusts the body. Only looks up a known order and re-reads Razorpay.
 export const Route = createFileRoute("/api/public/razorpay-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let rzpOrderId: string | undefined;
-        try {
-          const body = await request.json();
-          rzpOrderId = body?.payload?.payment?.entity?.order_id ?? body?.payload?.order?.entity?.id;
-        } catch {
-          return new Response("ok");
+        const rawBody = await request.text();
+        const secret = process.env["RAZORPAY_WEBHOOK_SECRET"];
+        if (!secret) {
+          console.error("Razorpay webhook secret is not configured");
+          return new Response("unavailable", { status: 503 });
         }
-        if (typeof rzpOrderId !== "string" || !/^order_[A-Za-z0-9]+$/.test(rzpOrderId)) return new Response("ok");
+        const signature = request.headers.get("x-razorpay-signature") ?? "";
+        if (!verifyRazorpayWebhookSignature(rawBody, signature, secret)) {
+          return new Response("Invalid signature", { status: 401 });
+        }
+
+        let body: unknown;
+        try {
+          body = JSON.parse(rawBody);
+        } catch {
+          return new Response("Invalid payload", { status: 400 });
+        }
+        const rzpOrderId = razorpayOrderIdFromWebhook(body);
+        if (!rzpOrderId) return new Response("ok");
+
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: order } = await supabaseAdmin.from("payment_orders").select("id").eq("razorpay_order_id", rzpOrderId).maybeSingle();
+        const { data: order } = await supabaseAdmin
+          .from("payment_orders")
+          .select("id")
+          .eq("razorpay_order_id", rzpOrderId)
+          .maybeSingle();
         if (!order) return new Response("ok");
         try {
           const { confirmOrder } = await import("@/lib/billing/razorpay.server");

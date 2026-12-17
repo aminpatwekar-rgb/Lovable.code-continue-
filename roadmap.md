@@ -9,7 +9,7 @@
 
 - [x] Apply only selected security fixes for account suspension, attendance, reminders, plans, and test payment amount
 - [x] Validate selected fixes with focused tests and read-back checks; signed-in UI check blocked by account onboarding
-- [ ] Lock confirmed Teacher/Student roles against self-service changes while preserving first-time choice and administrator management
+- [x] Lock confirmed Teacher/Student roles against self-service changes while preserving first-time choice and administrator management (live migration; 12 isolated database tests passed)
 - [ ] Reopen payment webhook finding and require signed requests — finding was ignored prematurely; user must restore it in Security and approve the webhook configuration change
 
 - [x] Set up secure Razorpay test checkout for the future ONYX subscription

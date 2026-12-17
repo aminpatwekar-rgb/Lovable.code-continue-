@@ -22,7 +22,21 @@ CREATE FUNCTION public._has_role_any(uid uuid, requested_role public.app_role)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
  SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=uid AND role=requested_role)
 $$;
+CREATE FUNCTION public._is_active_admin() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+ SELECT public._has_role_any(auth.uid(),'admin')
+ AND coalesce((SELECT is_active FROM public.profiles WHERE id=auth.uid()),false)
+$$;
+CREATE FUNCTION public.admin_set_user_role(target uuid, selected public.app_role)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+BEGIN
+ IF NOT public._is_active_admin() OR target=auth.uid() THEN RAISE EXCEPTION 'Not allowed'; END IF;
+ DELETE FROM public.user_roles WHERE user_id=target;
+ INSERT INTO public.user_roles VALUES(target,selected);
+ UPDATE public.profiles SET role=selected::text WHERE id=target;
+END $$;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read ON public.profiles FOR SELECT TO authenticated USING (true);
 CREATE POLICY profiles_update_self ON public.profiles FOR UPDATE TO authenticated
 USING (id=auth.uid()) WITH CHECK (id=auth.uid());
 CREATE POLICY profiles_admin_update ON public.profiles FOR UPDATE TO authenticated

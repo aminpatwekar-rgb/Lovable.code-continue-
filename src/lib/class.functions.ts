@@ -19,7 +19,9 @@ export const importClassStudents = createServerFn({ method: "POST" })
     return {
       classId: input.classId,
       students: input.students.map((s) => ({
-        email: String(s.email ?? "").trim().toLowerCase(),
+        email: String(s.email ?? "")
+          .trim()
+          .toLowerCase(),
         full_name: String(s.full_name ?? "").trim(),
         roll_no: String(s.roll_no ?? "").trim(),
         er_no: String(s.er_no ?? "").trim(),
@@ -38,7 +40,17 @@ export const importClassStudents = createServerFn({ method: "POST" })
       _user_id: context.userId,
       _role: "admin",
     });
-    if (!canManage && !admin) throw new Error("Only the class teacher or an admin can import students");
+    if (!canManage && !admin)
+      throw new Error("Only the class teacher or an admin can import students");
+
+    // Bulk import is a paid feature: apply the same plan check as the CSV importer before writing anything.
+    const { data: featureAllowed, error: featureError } = await context.supabase.rpc(
+      "enforce_csv_import_feature",
+      { _class_id: data.classId },
+    );
+    if (featureError) throw new Error("Could not verify your plan");
+    if (!featureAllowed)
+      throw new Error("CSV student import is not included in your current plan.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const emails = [...new Set(data.students.map((s) => s.email).filter(Boolean))];
@@ -66,7 +78,9 @@ export const importClassStudents = createServerFn({ method: "POST" })
       if (!student.full_name) student.full_name = profile.full_name?.trim() ?? "";
       if (!student.full_name || !(student.roll_no || student.er_no || student.sr_no)) {
         results.skipped += 1;
-        results.errors.push(`Row ${index + 2}: full_name and at least one of roll_no, er_no or sr_no are required`);
+        results.errors.push(
+          `Row ${index + 2}: full_name and at least one of roll_no, er_no or sr_no are required`,
+        );
         continue;
       }
 

@@ -206,6 +206,52 @@ describe("selected security fixes", () => {
     expect(Date.now() - start).toBeLessThan(200);
   });
 
+  it("blocks importClassStudents and importStudentsFromCsv without csv_import plan entitlement", async () => {
+    const classId = "00000000-0000-4000-8000-000000000021";
+    const instId = "00000000-0000-4000-8000-000000000031";
+    mocks.rpc.mockImplementation(async (name: string) => ({
+      data: name === "is_class_teacher" ? true : false,
+      error: null,
+    }));
+    const touchedTables: string[] = [];
+    mocks.from.mockImplementation((table: string) => {
+      touchedTables.push(table);
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        maybeSingle: async () =>
+          table === "classes"
+            ? {
+                data: {
+                  id: classId,
+                  teacher_id: "t1",
+                  archived: false,
+                  institution_id: instId,
+                  department_id: null,
+                },
+                error: null,
+              }
+            : { data: { id: "t1", institution_id: instId, is_active: true }, error: null },
+      };
+      return q;
+    });
+
+    await expect(
+      importClassStudents({
+        data: {
+          classId,
+          students: [{ email: "student@example.com", full_name: "Student", roll_no: "1" }],
+        },
+      }),
+    ).rejects.toThrow("CSV student import is not included in your current plan.");
+    await expect(
+      importStudentsFromCsv({
+        data: { classId, csv: "email,full_name,roll_no\nstudent@example.com,Student,1" },
+      }),
+    ).rejects.toThrow("CSV student import is not included in your current plan.");
+    expect(touchedTables).not.toContain("class_members");
+  });
+
   it("prevents non-admin teachers from probing arbitrary accounts in CSV/class import", async () => {
     const classId = "00000000-0000-4000-8000-000000000020";
     const instId = "00000000-0000-4000-8000-000000000030";

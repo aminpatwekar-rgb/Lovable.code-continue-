@@ -54,6 +54,7 @@ import { emailAssignmentPosted, emailGradesReleased } from "./notify-email.funct
 import { getAssignmentGradingQueue, getQuizGradingQueue } from "./grading/overview.functions";
 import { getQuizAttemptForGrading } from "./grading/quiz.functions";
 import { getQuizReviewAttempts } from "./quiz/review.functions";
+import { makeJoinCode } from "./assignments";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -485,5 +486,76 @@ describe("selected security fixes", () => {
     await expect(getAssignmentGradingQueue({ data: { assignmentId } })).rejects.toThrow(
       "Suspended accounts cannot access grading.",
     );
+  });
+
+  it("generates high-entropy 12-character class join codes", () => {
+    const code = makeJoinCode();
+    expect(code).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/);
+  });
+
+  it("rate-limits and skips archived assignments in emailAssignmentPosted", async () => {
+    const archivedId = "00000000-0000-4000-8000-000000000050";
+    mocks.from.mockImplementation((table: string) => {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        maybeSingle: async () =>
+          table === "assignments"
+            ? {
+                data: {
+                  id: archivedId,
+                  class_id: "00000000-0000-4000-8000-000000000051",
+                  published: true,
+                  archived: true,
+                  title: "Archived",
+                  due_date: null,
+                  classes: { name: "Class" },
+                },
+                error: null,
+              }
+            : { data: { is_active: true }, error: null },
+      };
+      return q;
+    });
+    const archivedRes = await emailAssignmentPosted({ data: { id: archivedId } });
+    expect(archivedRes).toEqual({ sent: 0 });
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
+
+    // Per-class rate limit blocks repeated assignment email bursts (>5/hour).
+    const classId = "00000000-0000-4000-8000-000000000052";
+    mocks.from.mockImplementation((table: string) => {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        limit: async () => ({ data: [{ student_id: "student" }], error: null }),
+        in: async () => ({
+          data: [{ id: "student", email: "student@example.invalid", full_name: "Student", is_active: true }],
+          error: null,
+        }),
+        maybeSingle: async () =>
+          table === "assignments"
+            ? {
+                data: {
+                  id: archivedId,
+                  class_id: classId,
+                  published: true,
+                  archived: false,
+                  title: "Burst",
+                  due_date: null,
+                  classes: { name: "Class" },
+                },
+                error: null,
+              }
+            : { data: { is_active: true }, error: null },
+      };
+      return q;
+    });
+    mocks.sendEmail.mockResolvedValue({ sent: true });
+    for (let i = 0; i < 5; i++) {
+      await emailAssignmentPosted({ data: { id: archivedId } });
+    }
+    const throttled = await emailAssignmentPosted({ data: { id: archivedId } });
+    expect(throttled).toEqual({ sent: 0 });
+    expect(mocks.sendEmail).toHaveBeenCalledTimes(5);
   });
 });

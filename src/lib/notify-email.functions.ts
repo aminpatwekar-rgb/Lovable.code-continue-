@@ -5,12 +5,39 @@ import { assignmentEmailText } from "./email-templates/assignment-text";
 // Each function verifies the caller caused the event before emailing. Sends are
 // best-effort: a failed email never breaks the action that triggered it.
 
+const EMAIL_RATE_WINDOW_MS = 60 * 60 * 1000;
+const MAX_ASSIGNMENT_BROADCASTS_PER_USER_HOUR = 15;
+const MAX_ASSIGNMENT_BROADCASTS_PER_CLASS_HOUR = 5;
+const MAX_SINGLE_EMAILS_PER_USER_HOUR = 30;
+const recentBroadcastsByUser = new Map<string, number[]>();
+const recentBroadcastsByClass = new Map<string, number[]>();
+const recentSingleByUser = new Map<string, number[]>();
+
+function consumeRateSlot(bucket: Map<string, number[]>, key: string, limit: number) {
+  const now = Date.now();
+  const recent = (bucket.get(key) ?? []).filter((ts) => now - ts < EMAIL_RATE_WINDOW_MS);
+  if (recent.length >= limit) {
+    bucket.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  bucket.set(key, recent);
+  return true;
+}
+
 const idOnly = (input: { id: string }) => {
   if (!input || typeof input.id !== "string" || !/^[0-9a-f-]{36}$/i.test(input.id)) {
     throw new Error("Invalid id");
   }
   return { id: input.id };
 };
+
+async function assertCallerActive(admin: any, userId: string) {
+  const { data } = await admin.from("profiles").select("is_active").eq("id", userId).maybeSingle();
+  if (data?.is_active === false) {
+    throw new Error("Suspended accounts cannot send notifications.");
+  }
+}
 
 async function safeSend(template: string, to: string | null | undefined, data: Record<string, unknown>, key: string) {
   if (!to) return false;
@@ -37,7 +64,7 @@ async function profilesById(admin: any, ids: string[]) {
 async function loadTeachableAssignment(supabase: any, userId: string, assignmentId: string) {
   const { data: a } = await supabase
     .from("assignments")
-    .select("id, title, due_date, max_marks, class_id, published, classes(name)")
+    .select("id, title, due_date, max_marks, class_id, published, archived, classes(name)")
     .eq("id", assignmentId)
     .maybeSingle();
   if (!a) throw new Error("Assignment not found");
@@ -52,8 +79,15 @@ export const emailAssignmentPosted = createServerFn({ method: "POST" })
   .validator(idOnly)
   .handler(async ({ data, context }) => {
     const a = await loadTeachableAssignment(context.supabase, context.userId, data.id);
-    if (!a.published) return { sent: 0 };
+    if (!a.published || a.archived) return { sent: 0 };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertCallerActive(supabaseAdmin, context.userId);
+    if (
+      !consumeRateSlot(recentBroadcastsByUser, context.userId, MAX_ASSIGNMENT_BROADCASTS_PER_USER_HOUR) ||
+      !consumeRateSlot(recentBroadcastsByClass, String(a.class_id), MAX_ASSIGNMENT_BROADCASTS_PER_CLASS_HOUR)
+    ) {
+      return { sent: 0 };
+    }
     const { data: members } = await supabaseAdmin
       .from("class_members")
       .select("student_id")
@@ -80,7 +114,9 @@ export const emailGradesReleased = createServerFn({ method: "POST" })
   .validator(idOnly)
   .handler(async ({ data, context }) => {
     const a = await loadTeachableAssignment(context.supabase, context.userId, data.id);
+    if (a.archived) return { sent: 0 };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertCallerActive(supabaseAdmin, context.userId);
     const { data: subs } = await supabaseAdmin
       .from("submissions")
       .select("id, student_id, marks_awarded")
@@ -113,6 +149,10 @@ export const emailSubmissionReceived = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!s || s.student_id !== context.userId || !s.submitted_at) return { sent: false };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertCallerActive(supabaseAdmin, context.userId);
+    if (!consumeRateSlot(recentSingleByUser, context.userId, MAX_SINGLE_EMAILS_PER_USER_HOUR)) {
+      return { sent: false };
+    }
     const p = (await profilesById(supabaseAdmin, [context.userId])).get(context.userId);
     const sent = await safeSend("submission-received", p?.email, {
       name: p?.full_name, title: assignmentEmailText((s as any).assignments?.title), late: s.is_late, assignmentId: s.assignment_id,
@@ -130,6 +170,10 @@ export const emailCoTeacherRequest = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertCallerActive(supabaseAdmin, context.userId);
+    if (!consumeRateSlot(recentSingleByUser, context.userId, MAX_SINGLE_EMAILS_PER_USER_HOUR)) {
+      return { sent: false };
+    }
     const { data: reqs } = await supabaseAdmin
       .from("class_co_teacher_requests")
       .select("id, class_id, full_name")

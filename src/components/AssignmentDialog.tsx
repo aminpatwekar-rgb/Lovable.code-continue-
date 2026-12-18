@@ -278,10 +278,10 @@ export function AssignmentDialog({
         setUploadingAttachments(false);
       }
 
-      return id as string;
+      return { id: id as string, published: publish };
     },
-    onSuccess: (id) => {
-      if (!editing) void emailAssignmentPosted({ data: { id } }).catch(() => {});
+    onSuccess: ({ id, published }) => {
+      if (!editing && published) void emailAssignmentPosted({ data: { id } }).catch(() => {});
       toast.success(editing ? "Assignment updated" : "Assignment created");
       onOpenChange(false);
       void qc.invalidateQueries({ queryKey: ["class-assignments"] });

@@ -225,6 +225,13 @@
       "when": 1797582000000,
       "tag": "0031_class_teachers_grade_work",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797584000000,
+      "tag": "0032_hardening_remaining_security_warnings",
+      "breakpoints": true
     }
   ]
 }

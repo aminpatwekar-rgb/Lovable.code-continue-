@@ -72,7 +72,7 @@ export function bucketOf(due: string | null, status: SubmissionStatus): Assignme
 
 export function makeJoinCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  // Cryptographically secure; 256 is a multiple of 32 so there is no modulo bias.
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  // 12 chars from 32-char alphabet (60 bits of entropy); 256 is a multiple of 32 so there is no modulo bias.
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }

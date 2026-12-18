@@ -377,6 +377,7 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
   const key = process.env["GEMINI_API_KEY"];
   if (!key) throw new Error("Gemini AI is not configured. Add GEMINI_API_KEY to the server secrets.");
 
+  const requestStartedAt = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res: Response;
@@ -393,7 +394,10 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents: [{ role: "user", parts: buildParts(prompt, attachments) }],
-          generationConfig: { responseMimeType: "application/json" },
+          generationConfig: {
+            responseMimeType: "application/json",
+            thinkingConfig: { thinkingLevel: "LOW" },
+          },
         }),
       },
     );
@@ -417,16 +421,31 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
   }
   if (!res.ok) {
     const body = await res.text();
-    console.error(`Gemini API error [${res.status}] model=${model}: ${body}`);
+    console.error(`Gemini API error [${res.status}] model=${model} durationMs=${Date.now() - requestStartedAt}: ${body}`);
     return { ok: false, status: res.status, message: `The Gemini API failed (${res.status}).` };
   }
 
   const json = (await res.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    usageMetadata?: {
+      promptTokenCount?: number;
+      candidatesTokenCount?: number;
+      thoughtsTokenCount?: number;
+      totalTokenCount?: number;
+    };
   };
   const content =
     json.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim() ?? "";
   if (!content) return { ok: false, status: 200, message: "Gemini returned an empty response." };
+  console.info("[ONYX] Quiz generation request completed", {
+    model,
+    durationMs: Date.now() - requestStartedAt,
+    inputTokens: json.usageMetadata?.promptTokenCount ?? null,
+    outputTokens: json.usageMetadata?.candidatesTokenCount ?? null,
+    thinkingTokens: json.usageMetadata?.thoughtsTokenCount ?? null,
+    materialAndPromptChars: prompt.length,
+    attachmentCount: attachments?.length ?? 0,
+  });
   return { ok: true, content };
 }
 
@@ -478,6 +497,13 @@ async function generateQuestions(data: GenerateInput): Promise<GeneratedQuestion
     } catch (error) {
       console.error(`AI quiz generation attempt ${attempt + 1} failed:`, error);
       lastError = error;
+      const message = error instanceof Error ? error.message : String(error);
+      // Retry malformed / incomplete model output and transient 5xx responses only.
+      // Do not spend more requests repeating rate limits, auth failures, bad requests, or timeouts.
+      const retryable =
+        /unreadable response|didn\u0027t return any questions|questions didn\u0027t pass quality checks/i.test(message) ||
+        /Gemini API failed \(5\\d{2}\)/i.test(message);
+      if (!retryable) break;
     }
   }
 

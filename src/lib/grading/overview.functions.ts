@@ -17,36 +17,13 @@ import type {
 
 type Scope = { userId: string; isAdmin: boolean };
 
-async function requireGrader(context: {
-  supabase: {
-    from: (t: "user_roles") => {
-      select: (c: string) => {
-        eq: (
-          c: string,
-          v: string,
-        ) => {
-          returns: () => PromiseLike<{
-            data: { role: string }[] | null;
-            error: { message: string } | null;
-          }>;
-        };
-      };
-    };
-  };
-  userId: string;
-}): Promise<Scope> {
-  const { data, error } = await context.supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", context.userId)
-    .returns();
-  if (error) throw new Error(error.message);
-  const roles = (data ?? []).map((r) => r.role);
-  const isAdmin = roles.includes("admin");
-  if (!isAdmin && !roles.includes("teacher")) {
+async function requireGrader(context: { userId: string }): Promise<Scope> {
+  const { getActiveCallerScope } = await import("@/lib/grading/class-access.server");
+  const scope = await getActiveCallerScope(context.userId);
+  if (!scope.isAdmin && !scope.isTeacher) {
     throw new Error("Only teachers can use the grading tab.");
   }
-  return { userId: context.userId, isAdmin };
+  return { userId: scope.userId, isAdmin: scope.isAdmin };
 }
 
 /** Reads every row of a query, working around the 1000-row page limit. */
@@ -321,7 +298,8 @@ export const getAssignmentGradingQueue = createServerFn({ method: "GET" })
   })
   .handler(async ({ data, context }): Promise<AssignmentQueue> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const scope = await requireGrader(context as never);
+    const { assertCanGradeClassItem } = await import("@/lib/grading/class-access.server");
+    await requireGrader(context as never);
 
     const { data: assignment, error } = await supabaseAdmin
       .from("assignments")
@@ -330,17 +308,12 @@ export const getAssignmentGradingQueue = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!assignment) throw new Error("Assignment not found.");
-    if (!scope.isAdmin && assignment.teacher_id !== scope.userId) {
-      const { data: membership, error: membershipError } = await supabaseAdmin
-        .from("class_members")
-        .select("student_id")
-        .eq("class_id", assignment.class_id)
-        .eq("student_id", scope.userId)
-        .eq("member_role", "teacher")
-        .maybeSingle();
-      if (membershipError) throw new Error(membershipError.message);
-      if (!membership) throw new Error("You are not allowed to grade this assignment.");
-    }
+    await assertCanGradeClassItem({
+      userId: context.userId,
+      classId: assignment.class_id,
+      creatorId: assignment.teacher_id,
+      forbiddenMessage: "You are not allowed to grade this assignment.",
+    });
 
     const [subs, members] = await Promise.all([
       fetchAll((from, to) =>
@@ -418,7 +391,8 @@ export const getQuizGradingQueue = createServerFn({ method: "GET" })
   })
   .handler(async ({ data, context }): Promise<QuizQueue> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const scope = await requireGrader(context as never);
+    const { assertCanGradeClassItem } = await import("@/lib/grading/class-access.server");
+    await requireGrader(context as never);
 
     const { data: quiz, error } = await supabaseAdmin
       .from("quizzes")
@@ -427,17 +401,12 @@ export const getQuizGradingQueue = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!quiz) throw new Error("Quiz not found.");
-    if (!scope.isAdmin && quiz.teacher_id !== scope.userId) {
-      const { data: membership, error: membershipError } = await supabaseAdmin
-        .from("class_members")
-        .select("student_id")
-        .eq("class_id", quiz.class_id)
-        .eq("student_id", scope.userId)
-        .eq("member_role", "teacher")
-        .maybeSingle();
-      if (membershipError) throw new Error(membershipError.message);
-      if (!membership) throw new Error("You are not allowed to grade this quiz.");
-    }
+    await assertCanGradeClassItem({
+      userId: context.userId,
+      classId: quiz.class_id,
+      creatorId: quiz.teacher_id,
+      forbiddenMessage: "You are not allowed to grade this quiz.",
+    });
 
     const attempts = await fetchAll((from, to) =>
       supabaseAdmin

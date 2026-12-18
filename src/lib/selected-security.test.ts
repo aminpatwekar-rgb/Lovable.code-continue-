@@ -51,6 +51,9 @@ import { getPlanSummary, importStudentsFromCsv } from "./onyx.features.functions
 import { importClassStudents } from "./class.functions";
 import { assignInstitutionMembers } from "./admin.functions";
 import { emailAssignmentPosted, emailGradesReleased } from "./notify-email.functions";
+import { getAssignmentGradingQueue, getQuizGradingQueue } from "./grading/overview.functions";
+import { getQuizAttemptForGrading } from "./grading/quiz.functions";
+import { getQuizReviewAttempts } from "./quiz/review.functions";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -359,6 +362,128 @@ describe("selected security fixes", () => {
           className: "History",
         }),
       }),
+    );
+  });
+
+  it("allows class owners and co-teachers to grade class assignments and quizzes created by another user", async () => {
+    const classId = "00000000-0000-4000-8000-000000000040";
+    const assignmentId = "00000000-0000-4000-8000-000000000041";
+    const quizId = "00000000-0000-4000-8000-000000000042";
+    const attemptId = "00000000-0000-4000-8000-000000000043";
+    const callerId = "00000000-0000-4000-8000-000000000001";
+    const otherAuthorId = "00000000-0000-4000-8000-000000000099";
+
+    const setupMocks = ({
+      classOwnerId,
+      isCoTeacher,
+      isActive = true,
+    }: {
+      classOwnerId: string;
+      isCoTeacher: boolean;
+      isActive?: boolean;
+    }) => {
+      mocks.from.mockImplementation((table: string) => {
+        const q: Record<string, unknown> = {
+          select: () => q,
+          eq: () => q,
+          not: () => q,
+          in: () => q,
+          order: async () => ({ data: [], error: null }),
+          range: async () => ({ data: [], error: null }),
+          maybeSingle: async () => {
+            if (table === "user_roles") return { data: null, error: null };
+            if (table === "profiles") {
+              return { data: { institution_id: null, is_active: isActive, full_name: "Student" }, error: null };
+            }
+            if (table === "classes") {
+              return { data: { id: classId, teacher_id: classOwnerId, institution_id: null }, error: null };
+            }
+            if (table === "class_members") {
+              return { data: isCoTeacher ? { student_id: callerId } : null, error: null };
+            }
+            if (table === "assignments") {
+              return {
+                data: {
+                  id: assignmentId,
+                  title: "Admin-created assignment",
+                  max_marks: 10,
+                  due_date: null,
+                  class_id: classId,
+                  teacher_id: otherAuthorId,
+                  classes: { name: "Physics" },
+                },
+                error: null,
+              };
+            }
+            if (table === "quizzes") {
+              return {
+                data: {
+                  id: quizId,
+                  title: "Admin-created quiz",
+                  teacher_id: otherAuthorId,
+                  class_id: classId,
+                  passing_marks: 5,
+                  classes: { name: "Physics" },
+                },
+                error: null,
+              };
+            }
+            if (table === "quiz_attempts") {
+              return {
+                data: {
+                  id: attemptId,
+                  quiz_id: quizId,
+                  student_id: "student-1",
+                  attempt_no: 1,
+                  status: "submitted",
+                  score: 0,
+                  max_score: 5,
+                  needs_manual_grading: true,
+                  submitted_at: "2026-12-10T10:00:00Z",
+                },
+                error: null,
+              };
+            }
+            return { data: null, error: null };
+          },
+          then: (resolve: (value: { data: unknown; error: null }) => void) => {
+            if (table === "user_roles") {
+              resolve({ data: [{ role: "teacher" }], error: null });
+              return;
+            }
+            resolve({ data: [], error: null });
+          },
+        };
+        return q;
+      });
+    };
+
+    // 1. Class owner (different from assignment/quiz creator) can grade assignment, quiz, attempt, and review.
+    setupMocks({ classOwnerId: callerId, isCoTeacher: false });
+    const ownerQueue = await getAssignmentGradingQueue({ data: { assignmentId } });
+    expect(ownerQueue.assignment.id).toBe(assignmentId);
+    const ownerQuizQueue = await getQuizGradingQueue({ data: { quizId } });
+    expect(ownerQuizQueue.quiz.id).toBe(quizId);
+    const ownerAttempt = await getQuizAttemptForGrading({ data: { attemptId } });
+    expect(ownerAttempt.attempt.id).toBe(attemptId);
+    const ownerReview = await getQuizReviewAttempts({ data: { quizId } });
+    expect(ownerReview.attempts).toEqual([]);
+
+    // 2. Approved co-teacher can grade too.
+    setupMocks({ classOwnerId: otherAuthorId, isCoTeacher: true });
+    const coQueue = await getAssignmentGradingQueue({ data: { assignmentId } });
+    expect(coQueue.assignment.id).toBe(assignmentId);
+
+    // 3. Unrelated teacher is rejected.
+    setupMocks({ classOwnerId: otherAuthorId, isCoTeacher: false });
+    await expect(getAssignmentGradingQueue({ data: { assignmentId } })).rejects.toThrow(
+      "You are not allowed to grade this assignment.",
+    );
+
+    // 4. Suspended teacher is rejected.
+    setupMocks({ classOwnerId: callerId, isCoTeacher: false, isActive: false });
+    await expect(getAssignmentGradingQueue({ data: { assignmentId } })).rejects.toThrow(
+      "Suspended accounts cannot access grading.",
     );
   });
 });

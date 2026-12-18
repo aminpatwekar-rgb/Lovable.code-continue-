@@ -12,6 +12,7 @@ function needsHandMarking(type: string, correct: string[]) {
 
 async function loadAttempt(attemptId: string, userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { assertCanGradeClassItem } = await import("@/lib/grading/class-access.server");
 
   const { data: attempt, error } = await supabaseAdmin
     .from("quiz_attempts")
@@ -31,39 +32,12 @@ async function loadAttempt(attemptId: string, userId: string) {
   if (quizError) throw new Error(quizError.message);
   if (!quiz) throw new Error("Quiz not found.");
 
-  const [{ data: roles, error: rolesError }, { data: profile, error: profileError }] =
-    await Promise.all([
-      supabaseAdmin.from("user_roles").select("role").eq("user_id", userId),
-      supabaseAdmin.from("profiles").select("is_active").eq("id", userId).maybeSingle(),
-    ]);
-  if (rolesError) throw new Error(rolesError.message);
-  if (profileError) throw new Error(profileError.message);
-  const roleSet = new Set((roles ?? []).map((r) => r.role as string));
-  if (!profile?.is_active || (!roleSet.has("teacher") && !roleSet.has("admin"))) {
-    throw new Error("You are not allowed to grade this attempt.");
-  }
-
-  if (quiz.teacher_id !== userId) {
-    const [{ data: admin, error: roleError }, { data: coTeacher, error: coTeacherError }] =
-      await Promise.all([
-        supabaseAdmin
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", userId)
-          .eq("role", "admin")
-          .maybeSingle(),
-        supabaseAdmin
-          .from("class_members")
-          .select("student_id")
-          .eq("class_id", quiz.class_id)
-          .eq("student_id", userId)
-          .eq("member_role", "teacher")
-          .maybeSingle(),
-      ]);
-    if (roleError) throw new Error(roleError.message);
-    if (coTeacherError) throw new Error(coTeacherError.message);
-    if (!admin && !coTeacher) throw new Error("You are not allowed to grade this attempt.");
-  }
+  await assertCanGradeClassItem({
+    userId,
+    classId: quiz.class_id,
+    creatorId: quiz.teacher_id,
+    forbiddenMessage: "You are not allowed to grade this attempt.",
+  });
   return { supabaseAdmin, attempt, quiz };
 }
 

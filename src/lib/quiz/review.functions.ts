@@ -29,8 +29,9 @@ export const getQuizReviewAttempts = createServerFn({ method: "GET" })
     return { quizId: input.quizId };
   })
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { assertCanGradeClassItem } = await import("@/lib/grading/class-access.server");
 
     // Authorization is checked on the server before using the service role.
     const { data: quiz, error: quizError } = await supabaseAdmin
@@ -42,28 +43,12 @@ export const getQuizReviewAttempts = createServerFn({ method: "GET" })
     if (quizError) throw new Error(quizError.message);
     if (!quiz) throw new Error("Quiz not found.");
 
-    const { data: adminRole, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (roleError) throw new Error(roleError.message);
-
-    const isOwner = quiz.teacher_id === userId;
-    const isAdmin = Boolean(adminRole);
-    if (!isOwner && !isAdmin) {
-      const { data: coTeacher, error: coTeacherError } = await supabaseAdmin
-        .from("class_members")
-        .select("student_id")
-        .eq("class_id", quiz.class_id)
-        .eq("student_id", userId)
-        .eq("member_role", "teacher")
-        .maybeSingle();
-      if (coTeacherError) throw new Error(coTeacherError.message);
-      if (!coTeacher) throw new Error("You are not allowed to review this quiz.");
-    }
+    await assertCanGradeClassItem({
+      userId,
+      classId: quiz.class_id,
+      creatorId: quiz.teacher_id,
+      forbiddenMessage: "You are not allowed to review this quiz.",
+    });
 
     const { data: attempts, error: attemptsError } = await supabaseAdmin
       .from("quiz_attempts")
@@ -123,8 +108,9 @@ export const grantQuizRetry = createServerFn({ method: "POST" })
     return { quizId: input.quizId, studentId: input.studentId };
   })
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { assertCanGradeClassItem } = await import("@/lib/grading/class-access.server");
 
     const { data: quiz, error: quizError } = await supabaseAdmin
       .from("quizzes")
@@ -134,25 +120,12 @@ export const grantQuizRetry = createServerFn({ method: "POST" })
     if (quizError) throw new Error(quizError.message);
     if (!quiz) throw new Error("Quiz not found.");
 
-    const { data: adminRole, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (roleError) throw new Error(roleError.message);
-
-    if (quiz.teacher_id !== userId && !adminRole) {
-      const { data: coTeacher, error: coTeacherError } = await supabaseAdmin
-        .from("class_members")
-        .select("student_id")
-        .eq("class_id", quiz.class_id)
-        .eq("student_id", userId)
-        .eq("member_role", "teacher")
-        .maybeSingle();
-      if (coTeacherError) throw new Error(coTeacherError.message);
-      if (!coTeacher) throw new Error("You are not allowed to assign this quiz again.");
-    }
+    await assertCanGradeClassItem({
+      userId,
+      classId: quiz.class_id,
+      creatorId: quiz.teacher_id,
+      forbiddenMessage: "You are not allowed to assign this quiz again.",
+    });
 
     const { data: enrolledStudent, error: enrollmentError } = await supabaseAdmin
       .from("class_members")
@@ -263,8 +236,9 @@ export const getQuizReviewAttempt = createServerFn({ method: "GET" })
     return { attemptId: input.attemptId };
   })
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { assertCanGradeClassItem } = await import("@/lib/grading/class-access.server");
 
     const { data: attempt, error: attemptError } = await supabaseAdmin
       .from("quiz_attempts")
@@ -286,26 +260,12 @@ export const getQuizReviewAttempt = createServerFn({ method: "GET" })
     if (quizError) throw new Error(quizError.message);
     if (!quiz) throw new Error("Quiz not found.");
 
-    const { data: adminRole, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (roleError) throw new Error(roleError.message);
-
-    if (quiz.teacher_id !== userId && !adminRole) {
-      const { data: coTeacher, error: coTeacherError } = await supabaseAdmin
-        .from("class_members")
-        .select("student_id")
-        .eq("class_id", quiz.class_id)
-        .eq("student_id", userId)
-        .eq("member_role", "teacher")
-        .maybeSingle();
-      if (coTeacherError) throw new Error(coTeacherError.message);
-      if (!coTeacher) throw new Error("You are not allowed to review this attempt.");
-    }
+    await assertCanGradeClassItem({
+      userId,
+      classId: quiz.class_id,
+      creatorId: quiz.teacher_id,
+      forbiddenMessage: "You are not allowed to review this attempt.",
+    });
 
     const [{ data: questions, error: questionsError }, { data: answers, error: answersError }, { data: profile, error: profileError }] =
       await Promise.all([

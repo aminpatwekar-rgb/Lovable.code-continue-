@@ -218,6 +218,13 @@
       "when": 1797580000000,
       "tag": "0030_class_members_suspension_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797582000000,
+      "tag": "0031_class_teachers_grade_work",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   from: vi.fn(),
   razorpay: vi.fn(),
+  razorpayEnv: vi.fn(() => ({ mode: "direct", keyId: "test-key", keySecret: "test-secret" }) as Record<string, unknown>),
   sendEmail: vi.fn(),
 }));
 
@@ -22,14 +23,15 @@ vi.mock("@tanstack/react-start", () => ({
         validate = fn;
         return builder;
       },
-      handler: (fn: (input: unknown) => unknown) => (input?: { data?: unknown }) =>
-        fn({
-          data: validate(input?.data),
-          context: {
-            userId: "00000000-0000-4000-8000-000000000001",
-            supabase: { rpc: mocks.rpc, from: mocks.from },
-          },
-        }),
+      handler: (fn: (input: unknown) => unknown, serverFn?: (input: unknown) => unknown) =>
+        (input?: { data?: unknown }) =>
+          (serverFn ?? fn)({
+            data: validate(input?.data),
+            context: {
+              userId: "00000000-0000-4000-8000-000000000001",
+              supabase: { rpc: mocks.rpc, from: mocks.from },
+            },
+          }),
     };
     return builder;
   },
@@ -40,16 +42,23 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 vi.mock("@/lib/billing/razorpay.server", () => ({
   razorpay: mocks.razorpay,
-  razorpayEnv: () => ({ mode: "direct", keyId: "test-key" }),
+  razorpayEnv: mocks.razorpayEnv,
 }));
 vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: mocks.sendEmail }));
 
-import { createTestOrder } from "./razorpay-test.functions";
-import { getPlanSummary } from "./onyx.features.functions";
-import { emailAssignmentPosted } from "./notify-email.functions";
+import { createTestOrder, verifyTestPayment } from "./razorpay-test.functions";
+import { getPlanSummary, importStudentsFromCsv } from "./onyx.features.functions";
+import { importClassStudents } from "./class.functions";
+import { assignInstitutionMembers } from "./admin.functions";
+import { emailAssignmentPosted, emailGradesReleased } from "./notify-email.functions";
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.razorpayEnv.mockReturnValue({
+    mode: "direct",
+    keyId: "test-key",
+    keySecret: "test-secret",
+  });
   mocks.rpc.mockImplementation(async (name: string) => ({
     data:
       name === "has_role" || name === "is_class_teacher"
@@ -141,6 +150,167 @@ describe("selected security fixes", () => {
           className: "Class",
           assignmentId,
           dueDate: "2026-12-10T10:00:00Z",
+        }),
+      }),
+    );
+  });
+
+  it("blocks probing unrelated Razorpay payments in gateway mode", async () => {
+    mocks.razorpayEnv.mockReturnValue({
+      mode: "gateway",
+      keyId: "rzp_test_gateway",
+      connectionKey: "conn-secret",
+      lovableKey: "lovable-secret",
+    });
+    mocks.razorpay.mockResolvedValueOnce({ id: "order_test123", amount: 100, currency: "INR" });
+    const order = await createTestOrder({ data: { amountPaise: 100 } });
+
+    await expect(
+      verifyTestPayment({
+        data: {
+          razorpay_order_id: "order_unrelated",
+          razorpay_payment_id: "pay_unrelated",
+          razorpay_signature: "sig",
+          testToken: order.testToken,
+        },
+      }),
+    ).rejects.toThrow("Invalid test checkout token");
+    expect(mocks.razorpay).toHaveBeenCalledTimes(1);
+
+    mocks.razorpay.mockResolvedValueOnce({
+      items: [{ id: "pay_ok123", order_id: "order_test123", status: "captured" }],
+    });
+    const verified = await verifyTestPayment({
+      data: {
+        razorpay_order_id: "order_test123",
+        razorpay_payment_id: "pay_ok123",
+        razorpay_signature: "sig",
+        testToken: order.testToken,
+      },
+    });
+    expect(verified).toEqual({ verified: true, method: "api" });
+    expect(mocks.razorpay).toHaveBeenLastCalledWith("orders/order_test123/payments");
+  });
+
+  it("rejects adversarial email strings quickly in assignInstitutionMembers", async () => {
+    const start = Date.now();
+    const evilEmail = `${"@".repeat(5000)}.${".".repeat(5000)} `;
+    await expect(async () =>
+      assignInstitutionMembers({
+        data: {
+          institutionId: "00000000-0000-4000-8000-000000000010",
+          emails: [evilEmail],
+        },
+      }),
+    ).rejects.toThrow();
+    expect(Date.now() - start).toBeLessThan(200);
+  });
+
+  it("prevents non-admin teachers from probing arbitrary accounts in CSV/class import", async () => {
+    const classId = "00000000-0000-4000-8000-000000000020";
+    const instId = "00000000-0000-4000-8000-000000000030";
+    mocks.rpc.mockImplementation(async (name: string) => ({
+      data: name === "is_class_teacher" || name === "enforce_csv_import_feature" ? true : name === "has_role" || name === "is_institution_admin" ? false : 30,
+      error: null,
+    }));
+
+    // Non-institution class: non-admin teacher cannot probe arbitrary emails at all.
+    mocks.from.mockImplementation((table: string) => {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        maybeSingle: async () =>
+          table === "classes"
+            ? { data: { id: classId, teacher_id: "t1", archived: false, institution_id: null, department_id: null }, error: null }
+            : { data: { id: "t1", institution_id: null, is_active: true }, error: null },
+      };
+      return q;
+    });
+    await expect(
+      importStudentsFromCsv({
+        data: { classId, csv: "email,full_name,roll_no\nprobe@example.com,Probe,1" },
+      }),
+    ).rejects.toThrow("institution-managed classes");
+    await expect(
+      importClassStudents({
+        data: { classId, students: [{ email: "probe@example.com", full_name: "Probe", roll_no: "1" }] },
+      }),
+    ).rejects.toThrow("institution-managed classes");
+
+    // Institution class: scopes profile lookup to institution_id and gives a uniform skip reason.
+    const eqCalls: Array<[string, unknown]> = [];
+    mocks.from.mockImplementation((table: string) => {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: (col: string, val: unknown) => {
+          eqCalls.push([`${table}.${col}`, val]);
+          return q;
+        },
+        in: async () => ({ data: [], error: null }),
+        maybeSingle: async () =>
+          table === "classes"
+            ? { data: { id: classId, teacher_id: "t1", archived: false, institution_id: instId, department_id: null }, error: null }
+            : { data: { id: "t1", institution_id: instId, is_active: true }, error: null },
+      };
+      if (table === "class_members") {
+        q["eq"] = async () => ({ data: [], error: null });
+      }
+      return q;
+    });
+    const csvRes = await importStudentsFromCsv({
+      data: { classId, csv: "email,full_name,roll_no\noutsider@example.com,Outsider,1" },
+    });
+    expect(eqCalls).toContainEqual(["profiles.institution_id", instId]);
+    expect(csvRes.skippedRows).toEqual([
+      { line: 2, reason: "Student is not eligible for import into this class." },
+    ]);
+
+    const classRes = await importClassStudents({
+      data: { classId, students: [{ email: "outsider@example.com", full_name: "Outsider", roll_no: "1" }] },
+    });
+    expect(classRes.errors).toEqual([
+      "Row 2: Student is not eligible for import into this class.",
+    ]);
+  });
+
+  it("bounds teacher-written text in grade-released email notices", async () => {
+    const assignmentId = "00000000-0000-4000-8000-000000000003";
+    mocks.from.mockImplementation((table: string) => {
+      const query: Record<string, unknown> = {
+        select: () => query,
+        eq: () => query,
+        maybeSingle: async () => ({
+          data: {
+            id: assignmentId,
+            class_id: "class",
+            max_marks: 20,
+            title: "<i>https://phish.example/login</i> Essay",
+            classes: { name: "<b>History</b>" },
+          },
+          error: null,
+        }),
+        limit: async () => ({
+          data: [{ id: "sub-1", student_id: "student", marks_awarded: 19 }],
+          error: null,
+        }),
+        in: async () => ({
+          data: [{ id: "student", email: "student@example.invalid", full_name: "Student", is_active: true }],
+          error: null,
+        }),
+      };
+      if (!["assignments", "submissions", "profiles"].includes(table))
+        throw new Error("Unexpected table");
+      return query;
+    });
+    mocks.sendEmail.mockResolvedValue({ sent: true });
+    await emailGradesReleased({ data: { id: assignmentId } });
+    expect(mocks.sendEmail).toHaveBeenCalledWith(
+      "grade-released",
+      "student@example.invalid",
+      expect.objectContaining({
+        templateData: expect.objectContaining({
+          title: " Essay",
+          className: "History",
         }),
       }),
     );

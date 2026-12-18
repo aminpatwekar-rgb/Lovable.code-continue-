@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { csvObjects } from "@/lib/csv";
+import { isValidEmail } from "@/lib/email-validation";
 
 /**
  * Permanently deletes a platform user. Admin-only: the caller's role is verified
@@ -95,7 +96,7 @@ export const bulkOnboardUsers = createServerFn({ method: "POST" })
       const email = String(row["email"] ?? "").trim().toLowerCase();
       const role = String(row["role"] ?? "").trim().toLowerCase();
       const institution = String(row["institution"] ?? "").trim().slice(0, 160);
-      if (!/^\S+@\S+\.\S+$/.test(email)) {
+      if (!isValidEmail(email)) {
         skippedRows.push({ line, reason: "A valid email is required." });
         return;
       }
@@ -264,15 +265,28 @@ export const assignInstitutionMembers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: { institutionId: string; userIds?: string[]; emails?: string[] }) => {
     const institutionId = validateInstitutionId(input?.institutionId);
-    const userIds = Array.isArray(input?.userIds)
-      ? [...new Set(input.userIds.filter((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)))]
-      : [];
-    const emails = Array.isArray(input?.emails)
-      ? [...new Set(input.emails.map((email) => String(email).trim().toLowerCase()).filter(Boolean))]
-      : [];
+    const rawUserIds = Array.isArray(input?.userIds) ? input.userIds : [];
+    const rawEmails = Array.isArray(input?.emails) ? input.emails : [];
+    if (rawUserIds.length > 500 || rawEmails.length > 500) {
+      throw new Error("Add up to 500 accounts per batch.");
+    }
+    const userIds = [
+      ...new Set(rawUserIds.filter((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id))),
+    ];
+    const emails = [
+      ...new Set(
+        rawEmails
+          .map((email) => {
+            if (typeof email !== "string") throw new Error("One or more email addresses are invalid.");
+            if (email.length > 320) throw new Error("One or more email addresses are invalid.");
+            return email.trim().toLowerCase();
+          })
+          .filter(Boolean),
+      ),
+    ];
     if (userIds.length + emails.length === 0) throw new Error("Select accounts or provide CSV email addresses.");
     if (userIds.length + emails.length > 500) throw new Error("Add up to 500 accounts per batch.");
-    if (emails.some((email) => !/^\S+@\S+\.\S+$/.test(email))) throw new Error("One or more email addresses are invalid.");
+    if (emails.some((email) => !isValidEmail(email))) throw new Error("One or more email addresses are invalid.");
     return { institutionId, userIds, emails };
   })
   .handler(async ({ data, context }) => {
@@ -559,7 +573,7 @@ export const bulkCreateInstitutionStudents = createServerFn({ method: "POST" })
       const email = String(row["email"] ?? "").trim().toLowerCase();
       const fullName = String(row["full_name"] ?? row["name"] ?? "").trim().replace(/\s+/g, " ");
       const role = String(row["role"] ?? "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!isValidEmail(email)) {
         outcomes.push({ line, email: email || "—", status: "skipped", message: "A valid email address is required." });
         return;
       }
@@ -895,7 +909,7 @@ export const createInstitutionAdminAccessLink = createServerFn({ method: "POST" 
   .validator((input: { institutionId: string; email: string; fullName: string }) => {
     const email = String(input?.email ?? "").trim().toLowerCase();
     const fullName = String(input?.fullName ?? "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) throw new Error("Enter a valid email address.");
+    if (!isValidEmail(email)) throw new Error("Enter a valid email address.");
     if (!fullName || fullName.length > 100) throw new Error("Enter the administrator's name.");
     return { institutionId: validateInstitutionId(input?.institutionId), email, fullName };
   })

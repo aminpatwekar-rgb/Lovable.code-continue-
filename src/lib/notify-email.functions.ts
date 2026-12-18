@@ -26,9 +26,11 @@ async function safeSend(template: string, to: string | null | undefined, data: R
 
 async function profilesById(admin: any, ids: string[]) {
   if (!ids.length) return new Map<string, { email: string | null; full_name: string }>();
-  const { data } = await admin.from("profiles").select("id, email, full_name").in("id", ids);
+  const { data } = await admin.from("profiles").select("id, email, full_name, is_active").in("id", ids);
   return new Map<string, { email: string | null; full_name: string }>(
-    (data ?? []).map((p: any) => [p.id, { email: p.email, full_name: p.full_name }]),
+    (data ?? [])
+      .filter((p: any) => p?.is_active !== false)
+      .map((p: any) => [p.id, { email: p.email, full_name: p.full_name }]),
   );
 }
 
@@ -91,7 +93,7 @@ export const emailGradesReleased = createServerFn({ method: "POST" })
       const p = people.get(s.student_id);
       // Keyed per submission, so releasing again never re-sends the same grade email.
       const ok = await safeSend("grade-released", p?.email, {
-        name: p?.full_name, title: a.title, className: a.classes?.name,
+        name: p?.full_name, title: assignmentEmailText(a.title), className: assignmentEmailText(a.classes?.name),
         marks: s.marks_awarded, maxMarks: a.max_marks, assignmentId: a.id,
       }, `grade-released-${s.id}`);
       if (ok) sent++;
@@ -113,7 +115,7 @@ export const emailSubmissionReceived = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const p = (await profilesById(supabaseAdmin, [context.userId])).get(context.userId);
     const sent = await safeSend("submission-received", p?.email, {
-      name: p?.full_name, title: (s as any).assignments?.title, late: s.is_late, assignmentId: s.assignment_id,
+      name: p?.full_name, title: assignmentEmailText((s as any).assignments?.title), late: s.is_late, assignmentId: s.assignment_id,
     }, `submission-received-${s.id}-${s.submitted_at}`);
     return { sent };
   });
@@ -143,7 +145,7 @@ export const emailCoTeacherRequest = createServerFn({ method: "POST" })
     if (!cls) return { sent: false };
     const owner = (await profilesById(supabaseAdmin, [cls.teacher_id])).get(cls.teacher_id);
     const sent = await safeSend("co-teacher-request", owner?.email, {
-      name: owner?.full_name, requester: req.full_name, className: cls.name, classId: cls.id,
+      name: owner?.full_name, requester: assignmentEmailText(req.full_name), className: assignmentEmailText(cls.name), classId: cls.id,
     }, `co-teacher-request-${req.id}`);
     return { sent };
   });

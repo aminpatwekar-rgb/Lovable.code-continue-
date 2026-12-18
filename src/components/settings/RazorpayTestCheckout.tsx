@@ -41,7 +41,7 @@ function TestCheckoutCard() {
         description: "₹1 test payment (no plan activated)",
         handler: async (res: RazorpayHandlerResponse) => {
           try {
-            const v = await verify({ data: res });
+            const v = await verify({ data: { ...res, testToken: order.testToken } });
             setResult({
               tone: "ok",
               title: "Payment verified",

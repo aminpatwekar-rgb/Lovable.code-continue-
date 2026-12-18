@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { csvObjects } from "@/lib/csv";
+import { isValidEmail } from "@/lib/email-validation";
 
 function text(v: unknown) {
   return String(v ?? "").trim();
@@ -13,45 +14,24 @@ function normalizeEmail(v: unknown) {
 export const importStudentsFromCsv = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: { classId: string; csv: string }) => {
-    if (!input.classId || typeof input.classId !== "string") throw new Error("Class is required.");
+    if (
+      !input?.classId ||
+      typeof input.classId !== "string" ||
+      !/^[0-9a-f-]{36}$/i.test(input.classId)
+    ) {
+      throw new Error("A valid class is required.");
+    }
     if (typeof input.csv !== "string" || input.csv.length > 2_000_000) {
       throw new Error("CSV is missing or too large.");
     }
-    return input;
+    return { classId: input.classId, csv: input.csv };
   })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-
-    const featureAllowed = await context.supabase.rpc("enforce_csv_import_feature", { _class_id: data.classId });
-    if (featureAllowed.error) throw featureAllowed.error;
-    if (!featureAllowed.data) throw new Error("CSV student import is not included in your current plan.");
-
-    const { data: klass, error: classError } = await supabaseAdmin
-      .from("classes")
-      .select("id, teacher_id, archived")
-      .eq("id", data.classId)
-      .maybeSingle();
-    if (classError) throw classError;
-    if (!klass) throw new Error("Class not found.");
-    const [
-      { data: canManageClass, error: classTeacherError },
-      { data: isAdmin, error: adminError },
-    ] = await Promise.all([
-      context.supabase.rpc("is_class_teacher", {
-        _class_id: data.classId,
-        _user_id: context.userId,
-      }),
-      context.supabase.rpc("has_role", {
-        _user_id: context.userId,
-        _role: "admin",
-      }),
-    ]);
-    if (classTeacherError) throw new Error("Could not verify class permissions");
-    if (adminError) throw new Error("Could not verify administrator permissions");
-    if (!canManageClass && !isAdmin) {
-      throw new Error("You are not allowed to import students into this class.");
-    }
+    const {
+      INELIGIBLE_STUDENT_IMPORT_REASON,
+      resolveAuthorizedImportContext,
+    } = await import("@/lib/class-student-import.server");
 
     const rows = csvObjects(data.csv);
     if (!rows.length) throw new Error("The CSV has no student rows.");
@@ -68,9 +48,9 @@ export const importStudentsFromCsv = createServerFn({ method: "POST" })
 
     const invalid = normalized.filter(
       (r) =>
-        !r.email ||
-        !/^\S+@\S+\.\S+$/.test(r.email) ||
+        !isValidEmail(r.email) ||
         !r.fullName ||
+        r.fullName.length > 160 ||
         !(r.rollNo || r.erNo || r.srNo),
     );
     if (invalid.length) {
@@ -80,13 +60,13 @@ export const importStudentsFromCsv = createServerFn({ method: "POST" })
     }
 
     const emails = [...new Set(normalized.map((r) => r.email))];
-    const { data: profiles, error: profilesError } = await supabaseAdmin
-      .from("profiles")
-      .select("id, email, full_name")
-      .in("email", emails);
-    if (profilesError) throw profilesError;
+    const { klass, eligibleByEmail } = await resolveAuthorizedImportContext({
+      supabase: context.supabase,
+      userId: context.userId,
+      classId: data.classId,
+      emails,
+    });
 
-    const profileByEmail = new Map((profiles ?? []).map((p) => [normalizeEmail(p.email), p]));
     const { data: existing, error: existingError } = await supabaseAdmin
       .from("class_members")
       .select("student_id, full_name, roll_no, er_no, sr_no, member_role")
@@ -110,15 +90,9 @@ export const importStudentsFromCsv = createServerFn({ method: "POST" })
     const skipped: { line: number; reason: string }[] = [];
 
     for (const row of normalized) {
-      const profile = profileByEmail.get(row["email"]);
+      const profile = eligibleByEmail.get(row["email"]);
       if (!profile) {
-        skipped.push({ line: row.line, reason: "No ONYX account exists for this email." });
-        continue;
-      }
-      const roleRes = await supabaseAdmin.from("user_roles").select("role").eq("user_id", profile.id);
-      if (roleRes.error) throw roleRes.error;
-      if (!(roleRes.data ?? []).some((r) => r.role === "student")) {
-        skipped.push({ line: row.line, reason: "Email does not belong to a student account." });
+        skipped.push({ line: row.line, reason: INELIGIBLE_STUDENT_IMPORT_REASON });
         continue;
       }
       if (existingIds.has(profile.id)) {

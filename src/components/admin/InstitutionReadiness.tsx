@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { bulkOnboardUsers } from "@/lib/admin.functions";
 import { csvObjects, downloadCsv, toCsv } from "@/lib/csv";
+import { isValidEmail } from "@/lib/email-validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -133,7 +134,7 @@ export function InstitutionReadiness() {
       const accountRole = String(row["role"] ?? "").trim().toLowerCase();
       const institution = String(row["institution"] ?? "").trim();
       let issue = "";
-      if (!/^\\S+@\\S+\\.\\S+$/.test(email)) issue = "Valid email required";
+      if (!isValidEmail(email)) issue = "Valid email required";
       else if (accountRole !== "student" && accountRole !== "teacher") issue = "Role must be student or teacher";
       else if (!institution) issue = "Institution / department required";
       else if (seen.has(email)) issue = "Duplicate email in CSV";

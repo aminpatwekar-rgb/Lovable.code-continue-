@@ -18,6 +18,24 @@ type AssignmentTab = "all" | "upcoming" | "overdue" | "done" | "review";
 
 const VALID: AssignmentTab[] = ["all", "upcoming", "overdue", "done", "review"];
 
+/** PostgREST `or` filter: assignments I created, or that sit in a class I teach (owner or co-teacher). */
+async function teacherAssignmentFilter(userId: string): Promise<string> {
+  const [owned, co] = await Promise.all([
+    supabase.from("classes").select("id").eq("teacher_id", userId),
+    supabase
+      .from("class_members")
+      .select("class_id")
+      .eq("student_id", userId)
+      .eq("member_role", "teacher"),
+  ]);
+  const ids = [
+    ...new Set([...(owned.data ?? []).map((c) => c.id), ...(co.data ?? []).map((m) => m.class_id)]),
+  ];
+  return ids.length
+    ? `teacher_id.eq.${userId},class_id.in.(${ids.join(",")})`
+    : `teacher_id.eq.${userId}`;
+}
+
 export const Route = createFileRoute("/_authenticated/assignments/")({
   // The tab lives in the URL so dashboard cards can deep-link into a filter.
   validateSearch: (search: Record<string, unknown>): { tab?: AssignmentTab } => {
@@ -44,7 +62,11 @@ export const Route = createFileRoute("/_authenticated/assignments/")({
 
 function Assignments() {
   const { effectiveRole: viewAs } = useViewRole();
-  return viewAs === "institution_admin" ? <InstitutionAdminNotice what="Assignments" /> : <AssignmentsInner />;
+  return viewAs === "institution_admin" ? (
+    <InstitutionAdminNotice what="Assignments" />
+  ) : (
+    <AssignmentsInner />
+  );
 }
 
 function AssignmentsInner() {
@@ -86,7 +108,10 @@ function AssignmentsInner() {
       );
       const failed = results.filter((r) => r.error).length;
       if (failed) toast.error(`${failed} of ${rows.length} could not be updated.`);
-      else toast.success(`Extended ${rows.length} deadline${rows.length === 1 ? "" : "s"} by ${days} day${days === 1 ? "" : "s"}.`);
+      else
+        toast.success(
+          `Extended ${rows.length} deadline${rows.length === 1 ? "" : "s"} by ${days} day${days === 1 ? "" : "s"}.`,
+        );
       await queryClient.invalidateQueries({ queryKey: ["all-assignments"] });
       if (!failed) exitSelect();
     } finally {
@@ -118,10 +143,12 @@ function AssignmentsInner() {
     enabled: Boolean(user && effectiveRole),
     queryFn: async () => {
       if (isTeacher) {
+        // Assignments the teacher authored, plus everything posted in classes they own or co-teach
+        // (an admin or co-teacher may have created it, so teacher_id alone would miss it).
         const { data, error } = await supabase
           .from("assignments")
           .select("id, title, subject, due_date, published, archived, class_id, classes(name)")
-          .eq("teacher_id", user!.id)
+          .or(await teacherAssignmentFilter(user!.id))
           .order("due_date", { ascending: true });
         if (error) throw error;
         return { list: data ?? [], byAssignment: new Map<string, { status: string }>() };
@@ -162,7 +189,7 @@ function AssignmentsInner() {
       const { data: mine, error: mineError } = await supabase
         .from("assignments")
         .select("id, title, classes(name)")
-        .eq("teacher_id", user!.id);
+        .or(await teacherAssignmentFilter(user!.id));
       if (mineError) throw mineError;
       const ids = (mine ?? []).map((a) => a.id);
       if (!ids.length) return [];
@@ -224,36 +251,36 @@ function AssignmentsInner() {
                   )}
                   {selected.has(a.id) ? "Selected" : "Tap to select"}
                 </div>
-              <div className="flex items-start justify-between gap-2">
-                <p className="truncate font-medium">{a.title}</p>
-                {!isTeacher && <StatusBadge status={statusOf(a.id)} />}
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {(a.classes as { name: string } | null)?.name} · {a.subject || "General"}
-              </p>
-              <p className="mt-3 text-sm text-muted-foreground">Due {formatDue(a.due_date)}</p>
-              {daysLate(a.due_date) > 0 && !isTeacher && statusOf(a.id) === "not_started" && (
-                <p className="mt-1 text-sm font-medium text-destructive">Overdue</p>
-              )}
+                <div className="flex items-start justify-between gap-2">
+                  <p className="truncate font-medium">{a.title}</p>
+                  {!isTeacher && <StatusBadge status={statusOf(a.id)} />}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {(a.classes as { name: string } | null)?.name} · {a.subject || "General"}
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground">Due {formatDue(a.due_date)}</p>
+                {daysLate(a.due_date) > 0 && !isTeacher && statusOf(a.id) === "not_started" && (
+                  <p className="mt-1 text-sm font-medium text-destructive">Overdue</p>
+                )}
               </button>
             ) : (
-            <Link
-              to="/assignments/$assignmentId"
-              params={{ assignmentId: a.id }}
-              className="panel lift block h-full p-4 hover:lift-hover"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="truncate font-medium">{a.title}</p>
-                {!isTeacher && <StatusBadge status={statusOf(a.id)} />}
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {(a.classes as { name: string } | null)?.name} · {a.subject || "General"}
-              </p>
-              <p className="mt-3 text-sm text-muted-foreground">Due {formatDue(a.due_date)}</p>
-              {daysLate(a.due_date) > 0 && !isTeacher && statusOf(a.id) === "not_started" && (
-                <p className="mt-1 text-sm font-medium text-destructive">Overdue</p>
-              )}
-            </Link>
+              <Link
+                to="/assignments/$assignmentId"
+                params={{ assignmentId: a.id }}
+                className="panel lift block h-full p-4 hover:lift-hover"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="truncate font-medium">{a.title}</p>
+                  {!isTeacher && <StatusBadge status={statusOf(a.id)} />}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {(a.classes as { name: string } | null)?.name} · {a.subject || "General"}
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground">Due {formatDue(a.due_date)}</p>
+                {daysLate(a.due_date) > 0 && !isTeacher && statusOf(a.id) === "not_started" && (
+                  <p className="mt-1 text-sm font-medium text-destructive">Overdue</p>
+                )}
+              </Link>
             )}
           </motion.li>
         ))}
@@ -369,16 +396,36 @@ function AssignmentsInner() {
           className="glass fixed inset-x-3 bottom-20 z-40 flex flex-wrap items-center gap-2 rounded-xl border border-border p-3 shadow-lg lg:bottom-6 lg:left-auto lg:right-6 lg:max-w-xl"
         >
           <span className="mr-auto text-sm font-medium">{selected.size} selected</span>
-          <Button size="sm" variant="outline" disabled={!selected.size || bulkBusy} onClick={() => bulkExtend(1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!selected.size || bulkBusy}
+            onClick={() => bulkExtend(1)}
+          >
             <CalendarPlus className="mr-1.5 size-4" /> +1 day
           </Button>
-          <Button size="sm" variant="outline" disabled={!selected.size || bulkBusy} onClick={() => bulkExtend(3)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!selected.size || bulkBusy}
+            onClick={() => bulkExtend(3)}
+          >
             +3 days
           </Button>
-          <Button size="sm" variant="outline" disabled={!selected.size || bulkBusy} onClick={() => bulkExtend(7)}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!selected.size || bulkBusy}
+            onClick={() => bulkExtend(7)}
+          >
             +1 week
           </Button>
-          <Button size="sm" variant="outline" disabled={!selected.size || bulkBusy} onClick={bulkArchive}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!selected.size || bulkBusy}
+            onClick={bulkArchive}
+          >
             <Archive className="mr-1.5 size-4" /> Archive
           </Button>
           <Button size="icon" variant="ghost" aria-label="Exit selection" onClick={exitSelect}>

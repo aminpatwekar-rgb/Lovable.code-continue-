@@ -91,7 +91,18 @@ export const getGradingOverview = createServerFn({ method: "GET" })
         .eq("student_id", scope.userId)
         .eq("member_role", "teacher");
       if (membershipError) throw new Error(membershipError.message);
-      coTaughtClassIds = [...new Set((memberships ?? []).map((membership) => membership.class_id))];
+      const { data: ownedClasses, error: ownedError } = await supabaseAdmin
+        .from("classes")
+        .select("id")
+        .eq("teacher_id", scope.userId);
+      if (ownedError) throw new Error(ownedError.message);
+      // Classes I co-teach plus classes I own (an admin may have posted work in them).
+      coTaughtClassIds = [
+        ...new Set([
+          ...(memberships ?? []).map((membership) => membership.class_id),
+          ...(ownedClasses ?? []).map((c) => c.id),
+        ]),
+      ];
     }
 
     let aQuery = supabaseAdmin

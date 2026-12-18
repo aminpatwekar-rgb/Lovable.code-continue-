@@ -1,3 +1,4 @@
+import { teacherOwnedFilter } from "@/lib/teacher-scope";
 import { InstitutionAdminNotice } from "@/components/institution/InstitutionAdminNotice";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,24 +18,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 type AssignmentTab = "all" | "upcoming" | "overdue" | "done" | "review";
 
 const VALID: AssignmentTab[] = ["all", "upcoming", "overdue", "done", "review"];
-
-/** PostgREST `or` filter: assignments I created, or that sit in a class I teach (owner or co-teacher). */
-async function teacherAssignmentFilter(userId: string): Promise<string> {
-  const [owned, co] = await Promise.all([
-    supabase.from("classes").select("id").eq("teacher_id", userId),
-    supabase
-      .from("class_members")
-      .select("class_id")
-      .eq("student_id", userId)
-      .eq("member_role", "teacher"),
-  ]);
-  const ids = [
-    ...new Set([...(owned.data ?? []).map((c) => c.id), ...(co.data ?? []).map((m) => m.class_id)]),
-  ];
-  return ids.length
-    ? `teacher_id.eq.${userId},class_id.in.(${ids.join(",")})`
-    : `teacher_id.eq.${userId}`;
-}
 
 export const Route = createFileRoute("/_authenticated/assignments/")({
   // The tab lives in the URL so dashboard cards can deep-link into a filter.
@@ -148,7 +131,7 @@ function AssignmentsInner() {
         const { data, error } = await supabase
           .from("assignments")
           .select("id, title, subject, due_date, published, archived, class_id, classes(name)")
-          .or(await teacherAssignmentFilter(user!.id))
+          .or(await teacherOwnedFilter(user!.id))
           .order("due_date", { ascending: true });
         if (error) throw error;
         return { list: data ?? [], byAssignment: new Map<string, { status: string }>() };
@@ -189,7 +172,7 @@ function AssignmentsInner() {
       const { data: mine, error: mineError } = await supabase
         .from("assignments")
         .select("id, title, classes(name)")
-        .or(await teacherAssignmentFilter(user!.id));
+        .or(await teacherOwnedFilter(user!.id));
       if (mineError) throw mineError;
       const ids = (mine ?? []).map((a) => a.id);
       if (!ids.length) return [];

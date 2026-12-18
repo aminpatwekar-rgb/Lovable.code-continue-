@@ -1,3 +1,4 @@
+import { teacherClassIds, teacherOwnedFilter } from "@/lib/teacher-scope";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -86,11 +87,7 @@ function Stat({
     );
   }
 
-  return (
-    <div className="panel relative overflow-hidden bg-card p-3.5 sm:p-5">
-      {content}
-    </div>
-  );
+  return <div className="panel relative overflow-hidden bg-card p-3.5 sm:p-5">{content}</div>;
 }
 
 function Dashboard() {
@@ -103,12 +100,9 @@ function Dashboard() {
     enabled: isTeacherView,
     queryKey: ["teacher-dash", user?.id],
     queryFn: async () => {
-      const { data: classes, error: classError } = await supabase
-        .from("classes")
-        .select("id")
-        .eq("teacher_id", user!.id);
-      if (classError) throw classError;
-      const ids = (classes ?? []).map((c) => c.id);
+      // Classes I own or co-teach, and everything posted in them (even by an admin or co-teacher).
+      const ids = await teacherClassIds(user!.id);
+      const ownedFilter = await teacherOwnedFilter(user!.id, ids);
       const [{ count: students }, assignmentResult] = await Promise.all([
         ids.length
           ? supabase
@@ -119,7 +113,7 @@ function Dashboard() {
         supabase
           .from("assignments")
           .select("id, title, due_date, class_id")
-          .eq("teacher_id", user!.id)
+          .or(ownedFilter)
           .eq("archived", false)
           .order("due_date", { ascending: true }),
       ]);
@@ -198,19 +192,33 @@ function Dashboard() {
             <Sparkles className="size-3.5" />
             Institution Workspace
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Welcome back, {firstName}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Manage your institution's people, departments, join links and approvals.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Welcome back, {firstName}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage your institution's people, departments, join links and approvals.
+          </p>
         </header>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Link to="/institution-admin" className="panel block p-5 transition-colors hover:border-primary/40">
+          <Link
+            to="/institution-admin"
+            className="panel block p-5 transition-colors hover:border-primary/40"
+          >
             <Users className="size-5 text-primary" />
             <p className="mt-3 font-semibold text-foreground">Institution console</p>
-            <p className="mt-1 text-sm text-muted-foreground">Join links, approvals, departments and roster.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Join links, approvals, departments and roster.
+            </p>
           </Link>
-          <Link to="/institution" className="panel block p-5 transition-colors hover:border-primary/40">
+          <Link
+            to="/institution"
+            className="panel block p-5 transition-colors hover:border-primary/40"
+          >
             <GraduationCap className="size-5 text-primary" />
             <p className="mt-3 font-semibold text-foreground">Institution overview</p>
-            <p className="mt-1 text-sm text-muted-foreground">Classes, teachers, students and assignments.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Classes, teachers, students and assignments.
+            </p>
           </Link>
         </div>
       </div>

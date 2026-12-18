@@ -502,7 +502,7 @@ async function generateQuestions(data: GenerateInput): Promise<GeneratedQuestion
       // Do not spend more requests repeating rate limits, auth failures, bad requests, or timeouts.
       const retryable =
         /unreadable response|didn\u0027t return any questions|questions didn\u0027t pass quality checks/i.test(message) ||
-        /Gemini API failed \(5\\d{2}\)/i.test(message);
+        /Gemini API failed \(5\d{2}\)/i.test(message);
       if (!retryable) break;
     }
   }

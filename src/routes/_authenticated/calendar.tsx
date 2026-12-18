@@ -75,7 +75,7 @@ function Page(){
         const ownedFilter = await teacherOwnedFilter(user!.id);
         const [a,z,m]=await Promise.all([
           db.from("assignments").select("id,title,due_date,class_id,classes(name)").or(ownedFilter).gte("due_date",from).lt("due_date",to).eq("archived",false),
-          db.from("quizzes").select("id,title,start_at,end_at,class_id,classes(name)").eq("teacher_id",user!.id).or(`start_at.gte.${from},end_at.gte.${from}`).or(`start_at.lt.${to},end_at.lt.${to}`),
+          db.from("quizzes").select("id,title,start_at,end_at,class_id,classes(name)").or(ownedFilter).or(`start_at.gte.${from},end_at.gte.${from}`).or(`start_at.lt.${to},end_at.lt.${to}`),
           db.from("calendar_events").select("id,title,starts_at,event_type,class_id,classes(name)").eq("owner_id",user!.id).gte("starts_at",from).lt("starts_at",to)
         ]);
         if(a.error) throw a.error;if(z.error) throw z.error;if(m.error) throw m.error;

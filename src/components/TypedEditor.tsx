@@ -1,3 +1,4 @@
+import { attachPasteGuard, blockedInputLabel } from "@/lib/paste-guard";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
@@ -93,6 +94,16 @@ export function TypedEditor({
     block: boolean;
     target: MathTarget | null;
   } | null>(null);
+
+  // Mobile keyboards' clipboard strips never fire `paste`; they fire `beforeinput` instead.
+  const guardRootRef = useRef<HTMLDivElement>(null);
+  const blockRef = useRef(block);
+  blockRef.current = block;
+  useEffect(() => {
+    const root = guardRootRef.current;
+    if (!root) return;
+    return attachPasteGuard(root, (kind) => blockRef.current(kind, blockedInputLabel(kind)));
+  }, []);
 
   function block(kind: string, label: string) {
     toast.warning(`${label} is disabled on this assignment`, {
@@ -236,7 +247,7 @@ export function TypedEditor({
   }
 
   return (
-    <div className="space-y-4">
+    <div ref={guardRootRef} className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
           Paste protection on
@@ -358,7 +369,7 @@ export function TypedEditor({
             }
           }}
           placeholder="Write your answer here. Pasting is disabled."
-          className="min-h-[320px] resize-y font-normal leading-7"
+          className="paste-locked min-h-[320px] resize-y font-normal leading-7"
         />
       )}
 

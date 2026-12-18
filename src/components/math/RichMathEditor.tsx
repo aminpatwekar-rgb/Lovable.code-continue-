@@ -1,3 +1,4 @@
+import { blockedInputKind, blockedInputLabel } from "@/lib/paste-guard";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { Document } from "@tiptap/extension-document";
@@ -91,6 +92,7 @@ export const RichMathEditor = forwardRef<RichMathEditorHandle, Props>(function R
       ],
       editorProps: {
         attributes: {
+          class: "paste-locked",
           role: "textbox",
           "aria-multiline": "true",
           "aria-label": "Your answer",
@@ -120,6 +122,13 @@ export const RichMathEditor = forwardRef<RichMathEditorHandle, Props>(function R
           return false;
         },
         handleDOMEvents: {
+          beforeinput: (_view, event) => {
+            const kind = blockedInputKind(event as InputEvent);
+            if (!kind) return false;
+            event.preventDefault();
+            onBlockedRef.current(kind, blockedInputLabel(kind));
+            return true;
+          },
           copy: (_view, event) => {
             event.preventDefault();
             onBlockedRef.current("copy", "Copying");

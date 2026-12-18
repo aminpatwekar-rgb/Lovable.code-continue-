@@ -852,6 +852,11 @@
   }
 }
 
+/* Locked answer fields: no long-press callout menu on touch devices (typing and caret stay normal) */
+.paste-locked {
+  -webkit-touch-callout: none;
+}
+
 /* Answer editor: typed equations render as formatted math */
 .math-editor .tiptap {
   min-height: 304px;

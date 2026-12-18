@@ -1,6 +1,7 @@
-import { useRef, useState, type ClipboardEvent, type DragEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type MouseEvent } from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { attachPasteGuard } from "@/lib/paste-guard";
 
 type Attempt = { id: number; label: string };
 
@@ -33,6 +34,16 @@ export function PasteDemo() {
     }
     setAttempts((list) => [{ id: nextId.current++, label }, ...list].slice(0, MAX_SHOWN));
   };
+
+  const flagRef = useRef(flag);
+  flagRef.current = flag;
+  useEffect(() => {
+    const root = cardRef.current;
+    if (!root) return;
+    return attachPasteGuard(root, (kind) =>
+      flagRef.current(kind === "paste" ? "Paste blocked" : "Large text insert blocked"),
+    );
+  }, []);
 
   const block =
     (label: string) =>
@@ -76,7 +87,7 @@ export function PasteDemo() {
           onDrop={block("Text drop blocked")}
           onContextMenu={onContext}
           className={cn(
-            "w-full resize-none rounded-xl border bg-background/60 p-4 text-sm leading-relaxed outline-none transition-colors",
+            "paste-locked w-full resize-none rounded-xl border bg-background/60 p-4 text-sm leading-relaxed outline-none transition-colors",
             "placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring",
             flagged ? "border-warning/60" : "border-input",
           )}

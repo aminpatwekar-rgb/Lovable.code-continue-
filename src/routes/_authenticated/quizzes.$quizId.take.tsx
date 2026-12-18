@@ -1,3 +1,4 @@
+import { blockedInputKind } from "@/lib/paste-guard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -323,7 +324,16 @@ function Page() {
     document.addEventListener("contextmenu", blockContext);
     document.addEventListener("copy", blockContext);
     document.addEventListener("paste", blockContext);
+    // Touch-keyboard clipboard strips and long-press Paste fire `beforeinput`, not `paste`.
+    const onBeforeInput = (ev: Event) => {
+      const kind = blockedInputKind(ev as InputEvent);
+      if (!kind) return;
+      ev.preventDefault();
+      toast.warning("Pasting is disabled during this quiz");
+    };
+    document.addEventListener("beforeinput", onBeforeInput, true);
     return () => {
+      document.removeEventListener("beforeinput", onBeforeInput, true);
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("contextmenu", blockContext);
       document.removeEventListener("copy", blockContext);
@@ -583,7 +593,7 @@ function Page() {
                 value={response[0] ?? ""}
                 onChange={(e) => answer(current.id, [e.target.value], true)}
                 placeholder="Write your response"
-                className="min-h-48"
+                className="paste-locked min-h-48"
               />
             )}
 

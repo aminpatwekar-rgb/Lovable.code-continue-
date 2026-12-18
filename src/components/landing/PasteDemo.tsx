@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type MouseEvent,
+} from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { attachPasteGuard } from "@/lib/paste-guard";

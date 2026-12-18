@@ -1,3 +1,4 @@
+import { RevisionRecorder, TypingMeter, saveTypingStats, JUMP_LIMIT } from "@/lib/writing-insights";
 import { emailSubmissionReceived } from "@/lib/notify-email.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -73,7 +74,7 @@ type Page = {
 function isPhotoFile(file: { mime_type?: string | null; file_name?: string | null }) {
   return Boolean(
     file.mime_type?.startsWith("image/") ||
-      /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i.test(file.file_name ?? ""),
+    /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i.test(file.file_name ?? ""),
   );
 }
 
@@ -338,9 +339,15 @@ function StudentSubmission({
   const [blocks, setBlocks] = useState<ImageBlock[]>([]);
   const [pages, setPages] = useState<Page[]>([]);
   const [violations, setViolations] = useState(0);
+  // Writing insights (typing summary + snapshots for teacher replay); best-effort, never blocks saving.
+  const meter = useRef(new TypingMeter());
+  const revisions = useRef(new RevisionRecorder());
+  const textRef = useRef("");
   const [uploading, setUploading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [draftSaveState, setDraftSaveState] = useState<"idle" | "pending" | "saving" | "saved" | "error">("idle");
+  const [draftSaveState, setDraftSaveState] = useState<
+    "idle" | "pending" | "saving" | "saved" | "error"
+  >("idle");
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const lastSavedSnapshot = useRef<string | null>(null);
   const latestAutosaveSnapshot = useRef("");
@@ -419,6 +426,7 @@ function StudentSubmission({
     lastSavedSnapshot.current = JSON.stringify([sub.mode ?? mode, sub.typed_content ?? ""]);
     setChoice(sub.mode === "typed" ? "typed" : "handwritten");
     setViolations(sub.paste_violation_count ?? 0);
+    meter.current.load((sub as { typing_stats?: unknown }).typing_stats);
     setBlocks(
       files
         .filter((f) => f.kind === "inline_image")
@@ -433,6 +441,7 @@ function StudentSubmission({
   );
 
   const draftSnapshot = JSON.stringify([activeMode, text]);
+  textRef.current = text;
   latestAutosaveSnapshot.current = draftSnapshot;
   const existingSubmissionId = submission.data?.sub?.id ?? null;
 
@@ -451,7 +460,11 @@ function StudentSubmission({
   // Warn before leaving while edits have not reached the server yet.
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (draftSaveState === "pending" || draftSaveState === "saving" || draftSaveState === "error") {
+      if (
+        draftSaveState === "pending" ||
+        draftSaveState === "saving" ||
+        draftSaveState === "error"
+      ) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -510,7 +523,8 @@ function StudentSubmission({
   }, [activeMode, assignment.id, existingSubmissionId, qc, userId]);
 
   useEffect(() => {
-    if (!hydrated || submission.isLoading || submission.isError || locked || activeMode !== "typed") return;
+    if (!hydrated || submission.isLoading || submission.isError || locked || activeMode !== "typed")
+      return;
     if (draftSnapshot === lastSavedSnapshot.current) return;
     if (!text.trim() && !existingSubmissionId && !submissionIdRef.current) {
       setDraftSaveState("idle");
@@ -526,10 +540,8 @@ function StudentSubmission({
       const job = (async () => {
         const inFlight = autosavePromise.current;
         if (inFlight) await inFlight.catch(() => undefined);
-        if (
-          latestAutosaveSnapshot.current !== snapshot ||
-          lastSavedSnapshot.current === snapshot
-        ) return;
+        if (latestAutosaveSnapshot.current !== snapshot || lastSavedSnapshot.current === snapshot)
+          return;
 
         setDraftSaveState("saving");
         try {
@@ -540,6 +552,8 @@ function StudentSubmission({
             .update({ typed_content: textToSave, mode: modeToSave })
             .eq("id", submissionId);
           if (error) throw error;
+          void revisions.current.maybeRecord(submissionId, userId, textToSave);
+          void saveTypingStats(submissionId, meter.current.stats);
           if (latestAutosaveSnapshot.current === snapshot) {
             lastSavedSnapshot.current = snapshot;
             clearDraftBackup(draftKey);
@@ -617,15 +631,38 @@ function StudentSubmission({
       throw rowErr;
     }
     const { data: signed } = await supabase.storage.from("submissions").createSignedUrl(path, 3600);
-    return { id: row.id, path, url: signed?.signedUrl ?? "", file_name: file.name, mime_type: file.type };
+    return {
+      id: row.id,
+      path,
+      url: signed?.signedUrl ?? "",
+      file_name: file.name,
+      mime_type: file.type,
+    };
   }
 
   async function handlePages(files: FileList | null) {
     if (!files?.length || uploading) return;
     setUploading(true);
     const allowedExtensions = new Set([
-      "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt", "zip",
-      "avif", "bmp", "gif", "heic", "heif", "jpeg", "jpg", "png", "webp",
+      "pdf",
+      "doc",
+      "docx",
+      "ppt",
+      "pptx",
+      "xls",
+      "xlsx",
+      "csv",
+      "txt",
+      "zip",
+      "avif",
+      "bmp",
+      "gif",
+      "heic",
+      "heif",
+      "jpeg",
+      "jpg",
+      "png",
+      "webp",
     ]);
     const failures: string[] = [];
     let uploaded = 0;
@@ -684,10 +721,7 @@ function StudentSubmission({
         .remove([p.storage_path]);
       if (storageError) throw storageError;
 
-      const { error: rowError } = await supabase
-        .from("submission_files")
-        .delete()
-        .eq("id", p.id);
+      const { error: rowError } = await supabase.from("submission_files").delete().eq("id", p.id);
       if (rowError) throw rowError;
 
       setPages((prev) => prev.filter((x) => x.id !== p.id));
@@ -696,6 +730,15 @@ function StudentSubmission({
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't remove this file. Please retry.");
     }
+  }
+
+  function handleTextChange(next: string) {
+    const prev = textRef.current;
+    textRef.current = next;
+    const jump = meter.current.record(prev, next);
+    setText(next);
+    // A big block of text appearing in one change (any route: custom keyboard, assistive tool, etc.).
+    if (jump > JUMP_LIMIT) void logViolation(`burst-jump (+${jump} chars)`);
   }
 
   async function logViolation(kind: string) {
@@ -717,7 +760,8 @@ function StudentSubmission({
   const save = useMutation({
     mutationFn: async (submit: boolean) => {
       // Validate first so a failed submit never creates an empty in-progress record.
-      if (uploading) throw new Error("Wait for file uploads to finish before saving or submitting.");
+      if (uploading)
+        throw new Error("Wait for file uploads to finish before saving or submitting.");
       if (submit) {
         if (activeMode === "handwritten" && pages.length === 0)
           throw new Error("Upload at least one file or photo before submitting");
@@ -743,6 +787,10 @@ function StudentSubmission({
         })
         .eq("id", submissionId);
       if (error) throw error;
+      if (activeMode === "typed") {
+        void revisions.current.maybeRecord(submissionId, userId, text, true);
+        void saveTypingStats(submissionId, meter.current.stats);
+      }
       for (const [i, b] of blocks.entries()) {
         const { error: blockError } = await supabase
           .from("submission_files")
@@ -770,7 +818,8 @@ function StudentSubmission({
     return (
       <section className="panel p-6">
         <p className="text-sm text-muted-foreground">
-          We couldn't load your existing submission. Your work hasn't been changed. Please try again before uploading or submitting.
+          We couldn't load your existing submission. Your work hasn't been changed. Please try again
+          before uploading or submitting.
         </p>
         <Button className="mt-3" variant="outline" onClick={() => void submission.refetch()}>
           Try again
@@ -835,7 +884,8 @@ function StudentSubmission({
       )}
       {sub?.status === "returned" && (
         <p className="panel border-warning/40 bg-warning/5 p-4 text-sm">
-          Your teacher returned this submission for changes. Update your work, then submit it again when ready.
+          Your teacher returned this submission for changes. Update your work, then submit it again
+          when ready.
         </p>
       )}
 
@@ -851,16 +901,29 @@ function StudentSubmission({
                 <div key={p.id} className="min-w-0 overflow-hidden rounded-lg border border-border">
                   {isPhotoFile(p) ? (
                     <a href={p.url} target="_blank" rel="noreferrer" className="block">
-                      <img src={p.url} alt={p.file_name || "Uploaded photo"} className="max-h-96 w-full bg-muted/20 object-contain" />
+                      <img
+                        src={p.url}
+                        alt={p.file_name || "Uploaded photo"}
+                        className="max-h-96 w-full bg-muted/20 object-contain"
+                      />
                     </a>
                   ) : (
-                    <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-24 items-center gap-3 p-4 hover:bg-accent/30">
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex min-h-24 items-center gap-3 p-4 hover:bg-accent/30"
+                    >
                       <FileUp className="size-6 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1 break-words text-sm font-medium">{p.file_name}</span>
+                      <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                        {p.file_name}
+                      </span>
                       <Download className="size-4 shrink-0 text-muted-foreground" />
                     </a>
                   )}
-                  <p className="break-words px-3 py-2 text-xs text-muted-foreground">{p.file_name || (isPhotoFile(p) ? "Photo " + (i + 1) : "Uploaded file")}</p>
+                  <p className="break-words px-3 py-2 text-xs text-muted-foreground">
+                    {p.file_name || (isPhotoFile(p) ? "Photo " + (i + 1) : "Uploaded file")}
+                  </p>
                 </div>
               ))}
             </div>
@@ -887,7 +950,8 @@ function StudentSubmission({
             >
               <FileUp className="size-6 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Upload files or photos of your work. PDF, Word, PowerPoint, Excel, CSV, TXT, ZIP and image formats are supported (max 50MB each).
+                Upload files or photos of your work. PDF, Word, PowerPoint, Excel, CSV, TXT, ZIP and
+                image formats are supported (max 50MB each).
               </p>
               <Button
                 variant="outline"
@@ -926,17 +990,30 @@ function StudentSubmission({
                   >
                     {isPhotoFile(p) ? (
                       <a href={p.url} target="_blank" rel="noreferrer" className="block">
-                        <img src={p.url} alt={p.file_name || "Uploaded photo"} className="aspect-[3/4] w-full bg-muted/20 object-contain" />
+                        <img
+                          src={p.url}
+                          alt={p.file_name || "Uploaded photo"}
+                          className="aspect-[3/4] w-full bg-muted/20 object-contain"
+                        />
                       </a>
                     ) : (
-                      <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center hover:bg-accent/30">
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center hover:bg-accent/30"
+                      >
                         <FileUp className="size-8 text-muted-foreground" />
-                        <span className="w-full break-words text-sm font-medium">{p.file_name}</span>
+                        <span className="w-full break-words text-sm font-medium">
+                          {p.file_name}
+                        </span>
                         <span className="text-xs text-muted-foreground">Open file</span>
                       </a>
                     )}
                     <div className="flex items-center justify-between px-2 py-1.5 text-xs">
-                      <span className="min-w-0 truncate text-muted-foreground">{isPhotoFile(p) ? "Photo " + (i + 1) : p.file_name}</span>
+                      <span className="min-w-0 truncate text-muted-foreground">
+                        {isPhotoFile(p) ? "Photo " + (i + 1) : p.file_name}
+                      </span>
                       <motion.button
                         type="button"
                         {...getPressProps(shouldReduceMotion, { hoverScale: 1.15, tapScale: 0.9 })}
@@ -956,7 +1033,7 @@ function StudentSubmission({
           <TabsContent value="typed" className="mt-5">
             <TypedEditor
               value={text}
-              onChange={setText}
+              onChange={handleTextChange}
               blocks={blocks}
               onBlocksChange={setBlocks}
               allowImages={assignment.allow_images}

@@ -1,8 +1,18 @@
+import { WritingInsights } from "@/components/grading/WritingInsights";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, ChevronLeft, ChevronRight, Download, FileText, FileUp, Loader2, ShieldAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileText,
+  FileUp,
+  Loader2,
+  ShieldAlert,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProfileEmails } from "@/lib/profile-emails";
 
@@ -23,7 +33,7 @@ import { ProxiedFileImage } from "@/components/grading/useProxiedFileUrl";
 function isPhotoFile(file: { mime_type?: string | null; file_name?: string | null }) {
   return Boolean(
     file.mime_type?.startsWith("image/") ||
-      /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i.test(file.file_name ?? ""),
+    /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i.test(file.file_name ?? ""),
   );
 }
 
@@ -162,10 +172,12 @@ function ReviewSubmission() {
   const attachments = files.filter((f) => f.kind === "attachment");
   const navigationRows = navigation.data ?? [];
   const currentSubmissionIndex = navigationRows.findIndex((row) => row.id === submissionId);
-  const previousSubmission = currentSubmissionIndex > 0 ? navigationRows[currentSubmissionIndex - 1] : null;
-  const nextSubmission = currentSubmissionIndex >= 0 && currentSubmissionIndex < navigationRows.length - 1
-    ? navigationRows[currentSubmissionIndex + 1]
-    : null;
+  const previousSubmission =
+    currentSubmissionIndex > 0 ? navigationRows[currentSubmissionIndex - 1] : null;
+  const nextSubmission =
+    currentSubmissionIndex >= 0 && currentSubmissionIndex < navigationRows.length - 1
+      ? navigationRows[currentSubmissionIndex + 1]
+      : null;
 
   function formatFileSize(bytes: number | null) {
     if (!bytes) return "";
@@ -187,7 +199,9 @@ function ReviewSubmission() {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold">{student?.full_name ?? "Submission"}</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold">
+            {student?.full_name ?? "Submission"}
+          </h1>
           <p className="mt-1 text-muted-foreground">
             {sub.submitted_at ? `Submitted ${formatDue(sub.submitted_at)}` : "Draft"} ·{" "}
             {sub.mode === "typed" ? "Typed" : "File & Photo Upload"}
@@ -197,14 +211,20 @@ function ReviewSubmission() {
       </header>
 
       {isTeacher && currentSubmissionIndex >= 0 && navigationRows.length > 1 && (
-        <nav aria-label="Submission navigation" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+        <nav
+          aria-label="Submission navigation"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
+        >
           <p className="text-sm text-muted-foreground">
             Submission {currentSubmissionIndex + 1} of {navigationRows.length}
           </p>
           <div className="flex gap-2">
             {previousSubmission ? (
               <Button variant="outline" size="sm" asChild>
-                <Link to="/submissions/$submissionId" params={{ submissionId: previousSubmission.id }}>
+                <Link
+                  to="/submissions/$submissionId"
+                  params={{ submissionId: previousSubmission.id }}
+                >
                   <ChevronLeft className="mr-1 size-4" /> Previous
                 </Link>
               </Button>
@@ -252,17 +272,34 @@ function ReviewSubmission() {
             {pages.map((p, i) => (
               <figure key={p.id} className="panel min-w-0 overflow-hidden p-0">
                 {isPhotoFile(p) ? (
-                  <button type="button" onClick={() => setPreviewFile(p)} aria-label={`Preview ${p.file_name || `photo ${i + 1}`}`} className="block w-full cursor-zoom-in">
-                    <ProxiedFileImage fileId={p.id} alt={p.file_name || `Photo ${i + 1}`} className="max-h-[70vh] w-full bg-muted/20 object-contain" />
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile(p)}
+                    aria-label={`Preview ${p.file_name || `photo ${i + 1}`}`}
+                    className="block w-full cursor-zoom-in"
+                  >
+                    <ProxiedFileImage
+                      fileId={p.id}
+                      alt={p.file_name || `Photo ${i + 1}`}
+                      className="max-h-[70vh] w-full bg-muted/20 object-contain"
+                    />
                   </button>
                 ) : (
-                  <button type="button" onClick={() => setPreviewFile(p)} className="flex min-h-32 w-full items-center gap-3 p-4 text-left hover:bg-accent/40">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile(p)}
+                    className="flex min-h-32 w-full items-center gap-3 p-4 text-left hover:bg-accent/40"
+                  >
                     <FileUp className="size-6 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 break-words text-sm font-medium">{p.file_name}</span>
+                    <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                      {p.file_name}
+                    </span>
                     <span className="text-xs font-medium text-primary">Preview</span>
                   </button>
                 )}
-                <figcaption className="break-words px-3 py-2 text-xs text-muted-foreground">{p.file_name || `File ${i + 1}`}</figcaption>
+                <figcaption className="break-words px-3 py-2 text-xs text-muted-foreground">
+                  {p.file_name || `File ${i + 1}`}
+                </figcaption>
               </figure>
             ))}
           </div>
@@ -293,6 +330,13 @@ function ReviewSubmission() {
             ))}
           </div>
         </section>
+      )}
+
+      {isTeacher && sub.typed_content && (
+        <WritingInsights
+          submissionId={sub.id}
+          typingStats={(sub as { typing_stats?: unknown }).typing_stats}
+        />
       )}
 
       {sub.typed_content && (

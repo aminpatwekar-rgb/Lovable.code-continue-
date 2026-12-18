@@ -21,3 +21,7 @@
 - Class-resource registration derives sizes and ownership from stored objects, never caller-provided size metadata.
 - Database security regression fixtures run only in an explicitly opted-in disposable localhost database, never in Lovable Cloud.
 - Confirmed onboarding roles are protected by a database trigger because self-service profile edits must never reopen Teacher/Student selection; first-time confirmation and administrator-managed changes remain allowed.
+- Leaderboard point inserts never allow self-awards, admins included, because the ledger drives public rankings.
+- Assignment-attachment uploads are quota-checked at the storage policy against the real object size, never the client-claimed size_bytes.
+- Assignment and submission ownership comes from current class teacher status; creator-only access remains for platform admins only, so removed co-teachers lose it.
+- Co-teacher requests share the failed-code rate limit, daily request cap, pending-queue cap and institution scope.

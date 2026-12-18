@@ -232,6 +232,13 @@
       "when": 1797584000000,
       "tag": "0032_hardening_remaining_security_warnings",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797586000000,
+      "tag": "0033_close_remaining_security_findings",
+      "breakpoints": true
     }
   ]
 }

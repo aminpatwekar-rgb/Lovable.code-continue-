@@ -25,6 +25,10 @@ export function OnyxNotice({ preview, heading, lines, ctaLabel, ctaUrl }: Notice
           {ctaUrl && ctaLabel ? (
             <Button href={ctaUrl} style={button}>{ctaLabel}</Button>
           ) : null}
+          <Text style={footnote}>
+            Titles and names in this email were typed by other ONYX users. ONYX never asks for
+            passwords, payments or personal details by email.
+          </Text>
         </Container>
       </Body>
     </Html>
@@ -39,6 +43,7 @@ const container = { padding: '24px 28px', maxWidth: '560px' }
 const brand = { fontSize: '13px', fontWeight: 'bold' as const, letterSpacing: '3px', color: '#1f5bc4', margin: '0 0 16px' }
 const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#14181f', margin: '0 0 16px' }
 const text = { fontSize: '15px', color: '#55575d', lineHeight: '1.5', margin: '0 0 14px' }
+const footnote = { fontSize: '12px', color: '#8a8d94', lineHeight: '1.5', margin: '20px 0 0' }
 const button = {
   backgroundColor: '#1f5bc4', color: '#ffffff', fontSize: '15px', borderRadius: '8px',
   padding: '12px 20px', textDecoration: 'none', marginTop: '8px',

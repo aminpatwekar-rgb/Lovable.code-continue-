@@ -97,12 +97,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "ONYX is a handwriting-first assignment platform for schools and colleges, with teacher, student and admin roles.",
+          "ONYX is an assignment platform for schools and colleges that shows teachers how work was made, with paste-locked typing, writing replay and handwritten uploads.",
       },
       {
         property: "og:description",
         content:
-          "ONYX is a handwriting-first assignment platform for schools and colleges, with teacher, student and admin roles.",
+          "ONYX is an assignment platform for schools and colleges that shows teachers how work was made, with paste-locked typing, writing replay and handwritten uploads.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

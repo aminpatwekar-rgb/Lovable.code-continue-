@@ -38,7 +38,7 @@ export const SOFTWARE_LD = {
   operatingSystem: "Web",
   url: SITE_URL,
   description:
-    "Handwriting-first assignment platform for schools and colleges: classes, scanned or paste-locked typed submissions, quizzes, grading and feedback.",
+    "Assignment platform for schools and colleges that shows teachers how work was made: paste-locked typed answers, writing replay, handwritten uploads, quizzes, grading and feedback.",
 };
 
 export function breadcrumbLd(items: { name: string; path: string }[]) {

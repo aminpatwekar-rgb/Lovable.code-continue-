@@ -1544,7 +1544,11 @@ html[data-intro="playing"] .lp-rise,
 html[data-intro="playing"] .lp-drop,
 html[data-intro="playing"] .lp-stroke,
 html[data-intro="playing"] .lp-scribble path,
-html[data-intro="playing"] .lp-score {
+html[data-intro="playing"] .lp-score,
+html[data-intro="playing"] .lp-flag,
+html[data-intro="playing"] .lp-flag-tag,
+html[data-intro="playing"] .lp-flag-ring,
+html[data-intro="playing"] .lp-scrub-fill {
   animation-play-state: paused;
 }
 
@@ -1908,6 +1912,69 @@ html[data-intro="playing"] .lp-score {
 @keyframes lp-score {
   to {
     stroke-dashoffset: 0.1;
+  }
+}
+
+/* Hero writing-replay mock: flagged jump + replay scrubber */
+@keyframes lp-flag-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lp-flag-ring {
+  from {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes lp-scrub {
+  0% {
+    transform: scaleX(0.04);
+  }
+  80%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+.lp-flag {
+  opacity: 0;
+  animation: lp-flag-in 500ms ease-out 2.3s forwards;
+}
+.lp-flag-tag {
+  opacity: 0;
+  animation: lp-pop 520ms cubic-bezier(0.16, 1, 0.3, 1) 2.5s forwards;
+}
+.lp-flag-ring {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-flag-ring 2.2s ease-out 2.8s infinite;
+}
+.lp-scrub-fill {
+  background: linear-gradient(90deg, var(--lp-g1), var(--lp-g2));
+  transform-origin: left center;
+  transform: scaleX(0.04);
+  animation: lp-scrub 9s cubic-bezier(0.45, 0, 0.25, 1) 3s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-flag,
+  .lp-flag-tag {
+    animation: none;
+    opacity: 1;
+  }
+  .lp-flag-ring {
+    animation: none;
+    opacity: 0;
+  }
+  .lp-scrub-fill {
+    animation: none;
+    transform: scaleX(0.7);
   }
 }
 

@@ -1,14 +1,16 @@
 import type { CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  PenLine,
-  ShieldCheck,
-  Camera,
-  BarChart3,
+  Activity,
   ArrowRight,
-  Moon,
-  Sun,
+  Building2,
+  Camera,
   CheckCircle2,
+  Moon,
+  PenLine,
+  ScanSearch,
+  ShieldCheck,
+  Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
@@ -30,26 +32,26 @@ import { WorkflowPreviews } from "@/components/landing/WorkflowPreviews";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ONYX — Handwriting-First Assignment Submission & Tracking" },
+      { title: "ONYX — Know the work is really theirs" },
       {
         name: "description",
         content:
-          "A handwriting-first assignment platform for schools and colleges. Create classes, set assignments, submit scanned or locked typed work, and review with marks and feedback.",
+          "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
       },
-      { property: "og:title", content: "ONYX — Handwriting-First Assignment Platform" },
+      { property: "og:title", content: "ONYX — Know the work is really theirs" },
       {
         property: "og:description",
         content:
-          "Classes, assignments, handwritten uploads, a paste-locked typed editor, and teacher review with marks and annotations.",
+          "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
       },
       { property: "og:url", content: "https://workonyx.org" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "ONYX — Handwriting-First Assignment Platform" },
+      { name: "twitter:title", content: "ONYX — Know the work is really theirs" },
       {
         name: "twitter:description",
         content:
-          "Classes, assignments, handwritten uploads, a paste-locked typed editor, and teacher review with marks and annotations.",
+          "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
       },
     ],
     links: [canonicalLink("/")],
@@ -67,43 +69,59 @@ export const Route = createFileRoute("/")({
 
 const FEATURES = [
   {
-    icon: Camera,
-    hue: "oklch(0.62 0.19 250)",
-    title: "Handwritten first",
-    body: "Capture pages with the camera, drag in scans, or upload multi-page PDFs. Pages stay ordered and private.",
-  },
-  {
     icon: ShieldCheck,
     hue: "oklch(0.62 0.21 300)",
-    title: "Locked typed editor",
-    body: "Copy, paste, right-click and text drag are blocked. Every attempt raises a warning and is flagged to the teacher.",
+    title: "A paste-locked editor",
+    body: "Copy, paste, right-click and text drag are blocked, on phones too. Every attempt is flagged to the teacher.",
+  },
+  {
+    icon: Activity,
+    hue: "oklch(0.64 0.21 345)",
+    title: "Writing replay",
+    body: "See how a typed answer came together: time spent typing, sudden jumps in text, and a playback of its revisions.",
+  },
+  {
+    icon: ScanSearch,
+    hue: "oklch(0.62 0.19 250)",
+    title: "AI check, on demand",
+    body: "Pick the submissions you're unsure about and run an AI check. It never runs on its own. Available on ORBIT and above.",
+  },
+  {
+    icon: Camera,
+    hue: "oklch(0.66 0.17 215)",
+    title: "Handwritten or typed",
+    body: "Capture pages with the camera, drag in scans, or upload multi-page PDFs. Typed answers get an on-screen math keyboard.",
   },
   {
     icon: PenLine,
-    hue: "oklch(0.66 0.17 215)",
-    title: "Review with intent",
-    body: "Zoom and rotate pages, leave comments, award marks, then return or approve in one pass.",
+    hue: "oklch(0.62 0.21 300)",
+    title: "Grading in one place",
+    body: "Zoom, annotate, comment and award marks. Fix any quiz answer after the fact. Rubric grading on ORBIT and above.",
   },
   {
-    icon: BarChart3,
+    icon: Building2,
     hue: "oklch(0.64 0.21 345)",
-    title: "Progress that reads clearly",
-    body: "Upcoming, overdue, submitted and completion percentage — colour-coded across every dashboard.",
+    title: "Built for institutions",
+    body: "Separate join links for teachers and students, then departments and classes. Institution plans start at ORBIT.",
   },
 ];
 
 const FAQS = [
   {
     q: "What is ONYX?",
-    a: "ONYX is an assignment platform for schools and colleges. Teachers create classes and assignments, students submit scanned handwritten pages or typed work, and teachers review with marks and feedback.",
+    a: "ONYX is an assignment platform for schools and colleges that shows teachers how work was made. Students write in a paste-locked editor or upload handwritten pages, and teachers review how typed answers were written and grade everything in one place.",
+  },
+  {
+    q: "How does the locked typed editor work?",
+    a: "Copy, paste, right-click and text drag are blocked in the typed editor, including on mobile keyboards. Any attempt shows a warning and is flagged to the teacher.",
+  },
+  {
+    q: "Can ONYX prove a student used AI?",
+    a: "No tool can prove that. ONYX gives you evidence instead: blocked paste attempts, typing time, sudden jumps in text and a replay of how the answer grew. On ORBIT and above you can also run an AI check on submissions you choose. You make the final call.",
   },
   {
     q: "Can students submit handwritten work?",
     a: "Yes. Students can capture pages with their camera, upload scans, or upload multi-page PDFs. Pages stay in order and are only visible to the student and their teachers.",
-  },
-  {
-    q: "How does the locked typed editor work?",
-    a: "Copy, paste, right-click and text drag are blocked in the typed editor. Any attempt shows a warning and is flagged to the teacher.",
   },
   {
     q: "Who can use ONYX?",
@@ -111,7 +129,7 @@ const FAQS = [
   },
 ];
 
-const PILLS = ["Scans & PDFs", "Paste-locked typing", "Marks & feedback"];
+const PILLS = ["Paste-locked editor", "Writing replay", "Handwritten & typed"];
 
 function Landing() {
   const { theme, toggle } = useTheme();
@@ -157,7 +175,7 @@ function Landing() {
           <div className="max-w-3xl">
             <div className="lp-rise" style={{ "--rd": 0 } as CSSProperties}>
               <span className="lp-chip inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
-                <CheckCircle2 className="size-3.5 text-success" /> Built for schools and colleges
+                <CheckCircle2 className="size-3.5 text-success" /> Stop policing. Start teaching.
               </span>
             </div>
 
@@ -165,8 +183,10 @@ function Landing() {
               className="lp-rise mt-6 text-5xl leading-[1.05] sm:text-6xl"
               style={{ "--rd": 1 } as CSSProperties}
             >
+              Know the work is
+              <br />
               <span className="relative inline-block">
-                <span className="text-display lp-aurora-text">Handwriting</span>
+                <span className="text-display lp-aurora-text">really theirs.</span>
                 <svg className="lp-scribble" viewBox="0 0 200 14" aria-hidden="true">
                   <defs>
                     <linearGradient id="lp-scribble-grad" x1="0" y1="0" x2="1" y2="0">
@@ -177,18 +197,15 @@ function Landing() {
                   </defs>
                   <path d="M3 9 C 28 3, 52 13, 82 7 S 140 2, 197 8" pathLength={1} />
                 </svg>
-              </span>{" "}
-              deserves a
-              <br />
-              <span className="text-display lp-aurora-text">modern</span> submission flow.
+              </span>
             </h1>
 
             <p
               className="lp-rise mt-6 max-w-xl text-lg text-muted-foreground"
               style={{ "--rd": 2 } as CSSProperties}
             >
-              ONYX gives teachers classes, assignments and review tools — and gives students a calm
-              place to submit scanned pages or typed work that can't be pasted in.
+              ONYX blocks paste, shows you how every typed answer was written, and keeps handwritten
+              and typed work together for grading. Spend less time checking and more time teaching.
             </p>
 
             <div
@@ -198,13 +215,16 @@ function Landing() {
               <span className="lp-beam">
                 <Button asChild size="lg" className="rounded-[calc(var(--radius)-2px)]">
                   <Link to="/auth">
-                    Create your account <ArrowRight className="ml-1 size-4" />
+                    Start free <ArrowRight className="ml-1 size-4" />
                   </Link>
                 </Button>
               </span>
               <Button asChild size="lg" variant="outline" className="bg-card/60 backdrop-blur">
+                <a href="#demo">Try the paste lock</a>
+              </Button>
+              <Button asChild size="lg" variant="ghost">
                 <Link to="/auth" search={{ mode: "signin" }}>
-                  I already have one
+                  Sign in
                 </Link>
               </Button>
             </div>
@@ -241,18 +261,33 @@ function Landing() {
           </Reveal>
         </section>
 
-        <section id="features" className="grid scroll-mt-24 gap-4 pb-20 sm:grid-cols-2">
-          {FEATURES.map((f, i) => (
-            <Reveal key={f.title} delay={i % 2}>
-              <SpotlightCard hue={f.hue} className="h-full p-6">
-                <span className="lp-icon">
-                  <f.icon className="size-5" />
-                </span>
-                <h2 className="mt-4 text-lg font-semibold">{f.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+        <section id="features" className="scroll-mt-24 pb-20" aria-labelledby="features-heading">
+          <Reveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <h2
+                id="features-heading"
+                className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
+              >
+                Evidence, not guesswork.
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                ONYX shows you how the work was made. You decide what it means.
+              </p>
+            </div>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <Reveal key={f.title} delay={i % 3}>
+                <SpotlightCard hue={f.hue} className="h-full p-6">
+                  <span className="lp-icon">
+                    <f.icon className="size-5" />
+                  </span>
+                  <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+                </SpotlightCard>
+              </Reveal>
+            ))}
+          </div>
         </section>
 
         <WorkflowPreviews />
@@ -294,14 +329,14 @@ function Landing() {
         <Reveal className="pb-24">
           <section className="lp-band px-6 py-12 text-center sm:px-12 sm:py-16">
             <h2 className="mx-auto max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-              A calmer way to collect handwritten work.
+              Spend your time teaching, not checking.
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-white/80">
-              Set up a class, post an assignment, and let students submit — scanned or typed.
+              Set up a class, post an assignment, and see how every answer was written.
             </p>
             <Button asChild size="lg" className="mt-7 bg-white text-neutral-900 hover:bg-white/90">
               <Link to="/auth">
-                Get started <ArrowRight className="ml-1 size-4" />
+                Start free <ArrowRight className="ml-1 size-4" />
               </Link>
             </Button>
           </section>

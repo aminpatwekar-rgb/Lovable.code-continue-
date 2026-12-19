@@ -137,6 +137,8 @@ export const plans: Plan[] = [
       "Attendance and classroom management tools",
       "Quiz controls and proctoring features",
       "Advanced analytics, progress reports and CSV import",
+      "Institution workspace: join links, departments and classes",
+      "AI check on the submissions you choose",
     ],
     featured: true,
     details: [
@@ -179,6 +181,16 @@ export const plans: Plan[] = [
       {
         title: "CSV import",
         description: "Bring in students and other data in bulk from CSV files.",
+      },
+      {
+        title: "Institution workspace",
+        description:
+          "Run ONYX for a school or college: separate join links for teachers and students, departments, and classes. Members get access at the institution's plan level.",
+      },
+      {
+        title: "AI check on chosen submissions",
+        description:
+          "Select the submissions you want to look at and run an AI check on them. It never runs automatically or in bulk.",
       },
       {
         title: "Everything in CORE",

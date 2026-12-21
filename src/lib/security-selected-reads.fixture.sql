@@ -45,7 +45,7 @@ CREATE FUNCTION plan_has_feature(uid uuid,k text) RETURNS boolean LANGUAGE sql S
 CREATE FUNCTION class_has_feature(cid uuid,k text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM classes WHERE id=cid AND plan_has_feature(teacher_id,k)) $$;
 CREATE FUNCTION plan_limit(uid uuid,k text) RETURNS numeric LANGUAGE sql STABLE AS $$ SELECT CASE WHEN _has_role_any(uid,'admin') THEN -1 ELSE 100 END $$;
 CREATE FUNCTION owns_quiz(qid uuid,uid uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT _has_role_any(uid,'teacher') OR _has_role_any(uid,'admin') $$;
-CREATE FUNCTION reviews_attempt(aid uuid,uid uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT owns_quiz(aid,uid) $$;
+CREATE FUNCTION reviews_attempt(_attempt_id uuid,_user_id uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT owns_quiz(_attempt_id,_user_id) $$;
 ALTER TABLE assignments ENABLE ROW LEVEL SECURITY;
 
 

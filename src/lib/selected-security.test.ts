@@ -52,7 +52,7 @@ import { importClassStudents } from "./class.functions";
 import { assignInstitutionMembers } from "./admin.functions";
 import { emailAssignmentPosted, emailGradesReleased } from "./notify-email.functions";
 import { getAssignmentGradingQueue, getQuizGradingQueue } from "./grading/overview.functions";
-import { getQuizAttemptForGrading } from "./grading/quiz.functions";
+import { getQuizAttemptForGrading, saveQuizAttemptGrade } from "./grading/quiz.functions";
 import { getQuizReviewAttempts } from "./quiz/review.functions";
 import { makeJoinCode } from "./assignments";
 
@@ -75,6 +75,20 @@ beforeEach(() => {
 });
 
 describe("selected security fixes", () => {
+  it("blocks self-grading through the privileged quiz grading handler", async () => {
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: async () => ({
+        data: { id: "own-attempt", student_id: "00000000-0000-4000-8000-000000000001", status: "submitted" },
+        error: null,
+      }),
+    };
+    mocks.from.mockReturnValue(query);
+    await expect(saveQuizAttemptGrade({ data: { attemptId: "own-attempt", grades: [] } })).rejects.toThrow("You cannot grade your own work");
+    expect(mocks.from).toHaveBeenCalledTimes(1);
+    expect(mocks.from).toHaveBeenCalledWith("quiz_attempts");
+  });
   it("always creates exactly a ₹1 provider test order", async () => {
     mocks.razorpay.mockResolvedValue({ id: "order_test", amount: 100, currency: "INR" });
     await createTestOrder({ data: { amountPaise: 100 } });

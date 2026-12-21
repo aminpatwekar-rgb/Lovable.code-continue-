@@ -23,6 +23,8 @@ describe.skipIf(!url)("selected security read and grading safeguards", () => {
     sql(readFileSync("src/lib/security-selected-reads.fixture.sql", "utf8"));
     sql(readFileSync("drizzle/migrations/0035_selected_assignment_visibility_entitlement_and_self_grading_guards.sql", "utf8"));
     sql(readFileSync("drizzle/migrations/0036_preserve_paid_class_collaborator_read_access.sql", "utf8"));
+    sql("CREATE TABLE quizzes(id uuid PRIMARY KEY,class_id uuid); GRANT SELECT ON quizzes TO authenticated;");
+    sql(readFileSync("drizzle/migrations/0037_exclude_self_review_of_quiz_answers.sql", "utf8"));
     sql("CREATE TRIGGER quiz_answers_protect_grading BEFORE INSERT OR UPDATE ON quiz_answers FOR EACH ROW EXECUTE FUNCTION protect_quiz_answer_grading();");
     const usage = readFileSync("drizzle/migrations/0027_selected_points_suspension_class_limits_resource_sizes.sql", "utf8");
     sql(usage.slice(usage.indexOf("CREATE OR REPLACE FUNCTION public.get_storage_usage"), usage.indexOf("CREATE OR REPLACE FUNCTION public.enforce_class_resource_size")));
@@ -35,6 +37,7 @@ describe.skipIf(!url)("selected security read and grading safeguards", () => {
       INSERT INTO test_paid_users VALUES ('${uid(6)}');
       INSERT INTO classes VALUES ('${klass}','${uid(1)}',NULL),('${paidClass}','${uid(6)}',NULL);
       INSERT INTO class_members VALUES ('${klass}','${uid(2)}','student'),('${klass}','${uid(3)}','student'),('${paidClass}','${uid(2)}','student'),('${paidClass}','${uid(7)}','co_teacher');
+      INSERT INTO quizzes VALUES ('${uid(50)}','${klass}'),('${uid(51)}','${paidClass}');
       INSERT INTO rubrics VALUES ('${rubric}','${uid(6)}'),('${uid(21)}','${uid(1)}');
       INSERT INTO rubric_criteria VALUES ('${uid(22)}','${rubric}'),('${uid(23)}','${uid(21)}');
       INSERT INTO rubric_levels VALUES ('${uid(24)}','${uid(22)}'),('${uid(25)}','${uid(23)}');
@@ -88,6 +91,35 @@ describe.skipIf(!url)("selected security read and grading safeguards", () => {
   });
   it("own quiz answer grading values are ignored", () => {
     expect(asUser(1, `INSERT INTO quiz_answers VALUES ('${attempt}','${uid(70)}',true,100,'perfect') RETURNING coalesce(awarded_points::text,'none')`)).toContain("none");
+  });
+  it("teachers cannot review their own quiz attempts", () => {
+    expect(asUser(1, `SELECT reviews_attempt('${attempt}',auth.uid())`)).toContain("\nf\n");
+  });
+  it("platform administrators cannot review their own quiz attempts", () => {
+    expect(asUser(5, `INSERT INTO quiz_attempts(id,quiz_id,student_id) VALUES ('${uid(32)}','${uid(50)}',auth.uid()); SELECT reviews_attempt('${uid(32)}',auth.uid())`)).toContain("\nf\n");
+  });
+  it("self-owned quiz answer updates preserve server-awarded grades", () => {
+    sql(`INSERT INTO quiz_answers VALUES ('${attempt}','${uid(71)}',false,3,'original')`);
+    expect(asUser(1, `UPDATE quiz_answers SET is_correct=true,awarded_points=100,feedback='perfect' WHERE question_id='${uid(71)}' RETURNING is_correct::text||':'||awarded_points||':'||feedback`)).toContain("false:3:original");
+  });
+  it("administrators cannot insert self-awarded answer points", () => {
+    expect(asUser(5, `INSERT INTO quiz_attempts(id,quiz_id,student_id) VALUES ('${uid(32)}','${uid(50)}',auth.uid()); INSERT INTO quiz_answers VALUES ('${uid(32)}','${uid(72)}',true,100,'perfect') RETURNING coalesce(awarded_points::text,'none')`)).toContain("none");
+  });
+  it("teachers and administrators retain review of other students", () => {
+    for (const n of [1,5]) expect(asUser(n, `SELECT reviews_attempt('${uid(31)}',auth.uid())`)).toContain("\nt\n");
+    expect(asUser(1, `INSERT INTO quiz_answers VALUES ('${uid(31)}','${uid(73)}',true,8,'reviewed') RETURNING awarded_points`)).toContain("\n8\n");
+  });
+  it("approved co-teachers retain review of other students", () => {
+    expect(asUser(7, `INSERT INTO quiz_attempts(id,quiz_id,student_id) VALUES ('${uid(32)}','${uid(51)}','${uid(2)}'); SELECT reviews_attempt('${uid(32)}',auth.uid())`)).toContain("\nt\n");
+  });
+  it("students and unrelated teachers cannot review attempts", () => {
+    for (const n of [2,6]) expect(asUser(n, `SELECT reviews_attempt('${uid(31)}',auth.uid())`)).toContain("\nf\n");
+  });
+  it("review checks reject another caller's identity", () => {
+    expect(asUser(2, `SELECT reviews_attempt('${uid(31)}','${uid(1)}')`)).toContain("\nf\n");
+  });
+  it("authoritative server answer grading remains supported", () => {
+    expect(sql(`BEGIN; INSERT INTO quiz_answers VALUES ('${attempt}','${uid(74)}',true,10,'server') RETURNING awarded_points; ROLLBACK;`)).toContain("\n10\n");
   });
   it("authoritative server grading remains supported", () => {
     expect(sql(`BEGIN; UPDATE quiz_attempts SET score=100,max_score=100,status='graded' WHERE id='${attempt}' RETURNING score; ROLLBACK;`)).toContain("100");

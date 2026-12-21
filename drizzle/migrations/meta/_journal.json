@@ -260,6 +260,13 @@
       "when": 1797854805527,
       "tag": "0036_preserve_paid_class_collaborator_read_access",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797855876746,
+      "tag": "0037_exclude_self_review_of_quiz_answers",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ async function loadAttempt(attemptId: string, userId: string) {
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!attempt) throw new Error("Attempt not found.");
+  if (attempt.student_id === userId) throw new Error("You cannot grade your own work.");
 
   const { data: quiz, error: quizError } = await supabaseAdmin
     .from("quizzes")

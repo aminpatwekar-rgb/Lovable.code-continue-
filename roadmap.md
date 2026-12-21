@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Selected December 21 security findings
+- [x] Close selected rubric self-awards, quiz self-rewards, former co-teacher access, and storage-quota probing (71 focused tests passed); update only the ten selected findings
 - [x] Exclude self-review and block privileged quiz self-grading; verify answer-point protections (47 focused tests passed) without changing onboarding or existing scores
 - [x] Apply draft visibility, suspension, paid-feature read, self-grading and secure co-teacher code safeguards
 - [x] Verify existing-account email ownership before institution administrator appointment

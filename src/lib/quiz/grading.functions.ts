@@ -21,7 +21,7 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
     const { data: attempt, error } = await supabase
       .from("quiz_attempts")
       .select(
-        "id, quiz_id, student_id, status, started_at, score, max_score, needs_manual_grading, quizzes(title, class_id, passing_marks)",
+        "id, quiz_id, student_id, status, started_at, score, max_score, needs_manual_grading, quizzes(title, class_id, teacher_id, passing_marks)",
       )
       .eq("id", data.attemptId)
       .maybeSingle();
@@ -43,6 +43,21 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const quiz = attempt.quizzes as { class_id: string; title: string; teacher_id: string } | null;
+    if (!quiz) throw new Error("Quiz not found");
+    const [teacherCheck, adminCheck, enrollment] = await Promise.all([
+      supabase.rpc("is_class_teacher", { _class_id: quiz.class_id, _user_id: userId }),
+      supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+      supabase.from("class_members").select("student_id")
+        .eq("class_id", quiz.class_id).eq("student_id", userId)
+        .eq("member_role", "student").maybeSingle(),
+    ]);
+    if (teacherCheck.error || adminCheck.error || enrollment.error) {
+      throw new Error("Unable to verify quiz reward eligibility");
+    }
+    // Previewing your own classroom's quiz must not earn leaderboard rewards.
+    const rewardEligible = quiz.teacher_id !== userId && teacherCheck.data === false && adminCheck.data === false && Boolean(enrollment.data);
 
     const [
       { data: questions, error: questionsError },
@@ -116,7 +131,7 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
       return { score, max, needsManual, badges: [] as string[] };
     }
 
-    const quiz = attempt.quizzes as { class_id: string; title: string } | null;
+    if (!rewardEligible) return { score, max, needsManual, badges: [] as string[] };
 
     await supabaseAdmin.from("student_points").insert({
       student_id: attempt.student_id,

@@ -267,6 +267,20 @@
       "when": 1797855876746,
       "tag": "0037_exclude_self_review_of_quiz_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797862262125,
+      "tag": "0038_selected_rubric_self_review_and_upload_quota_authorization",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797862296305,
+      "tag": "0039_block_selected_rubric_self_awards",
+      "breakpoints": true
     }
   ]
 }

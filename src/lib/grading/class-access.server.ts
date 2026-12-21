@@ -53,7 +53,6 @@ export async function getActiveCallerScope(userId: string): Promise<{
 export async function assertCanGradeClassItem({
   userId,
   classId,
-  creatorId,
   forbiddenMessage,
 }: {
   userId: string;
@@ -94,8 +93,8 @@ export async function assertCanGradeClassItem({
 
   const isClassOwner = klass.teacher_id === userId;
   const isCoTeacher = Boolean(membershipRaw as MemberRow | null);
-  const isCreator = creatorId === userId;
-  if (!isClassOwner && !isCoTeacher && !isCreator) {
+  // Creating an item is not continuing permission after leaving its class.
+  if (!isClassOwner && !isCoTeacher) {
     throw new Error(forbiddenMessage);
   }
   return scope;

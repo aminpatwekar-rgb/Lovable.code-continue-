@@ -31,6 +31,9 @@ describe.skipIf(!url)("selected security read and grading safeguards", () => {
     const storage = readFileSync("drizzle/migrations/0033_close_remaining_security_findings.sql", "utf8");
     const uploadStart = storage.indexOf("CREATE OR REPLACE FUNCTION public.assert_assignment_upload_quota");
     sql(storage.slice(uploadStart, storage.indexOf("-- 4. Removed co-teachers", uploadStart)));
+    sql("CREATE TABLE rubric_grades(submission_id uuid,awarded_points numeric,graded_by uuid); GRANT ALL ON rubric_grades TO authenticated;");
+    sql(readFileSync("drizzle/migrations/0038_selected_rubric_self_review_and_upload_quota_authorization.sql", "utf8"));
+    sql(readFileSync("drizzle/migrations/0039_block_selected_rubric_self_awards.sql", "utf8"));
     sql("ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; CREATE POLICY object_read ON storage.objects FOR SELECT TO authenticated USING(true);");
     sql(`INSERT INTO profiles VALUES ${[1,2,3,4,5,6,7].map((n) => `('${uid(n)}',${n !== 3 && n !== 4},NULL)`).join(",")};
       INSERT INTO user_roles VALUES ('${uid(1)}','teacher'),('${uid(4)}','admin'),('${uid(5)}','admin'),('${uid(6)}','teacher'),('${uid(7)}','teacher');
@@ -127,6 +130,30 @@ describe.skipIf(!url)("selected security read and grading safeguards", () => {
   it("actual assignment upload bytes enforce quota despite forged registration size", () => {
     expect(() => asUser(1, `INSERT INTO storage.objects(bucket_id,name,metadata) VALUES ('assignment-attachments','${uid(40)}/file','{"size":101}')`)).toThrow("Storage limit reached");
     expect(asUser(1, `INSERT INTO storage.objects(bucket_id,name,metadata) VALUES ('assignment-attachments','${uid(40)}/file','{"size":100}')`)).toContain("INSERT 0 1");
+  });
+  it("teachers cannot award rubric points to their own submissions", () => {
+    expect(() => asUser(1, `INSERT INTO rubric_grades VALUES ('${uid(60)}',100,auth.uid())`)).toThrow("You cannot grade your own work");
+    expect(asUser(1, `SELECT reviews_submission('${uid(60)}',auth.uid())`)).toContain("\nf\n");
+  });
+  it("administrators cannot bypass rubric self-award protection", () => {
+    sql(`INSERT INTO submissions(id,assignment_id,student_id) VALUES ('${uid(62)}','${uid(40)}','${uid(5)}')`);
+    expect(() => asUser(5, `INSERT INTO rubric_grades VALUES ('${uid(62)}',100,auth.uid())`)).toThrow("You cannot grade your own work");
+  });
+  it("existing rubric grades cannot be moved onto your own submission", () => {
+    sql(`INSERT INTO rubric_grades VALUES ('${uid(61)}',8,'${uid(1)}')`);
+    expect(() => asUser(1, `UPDATE rubric_grades SET submission_id='${uid(60)}'`)).toThrow("You cannot grade your own work");
+  });
+  it("rubric grading other students remains available", () => {
+    expect(asUser(1, `SELECT reviews_submission('${uid(61)}',auth.uid()); INSERT INTO rubric_grades VALUES ('${uid(61)}',8,auth.uid())`)).toContain("\nt\n");
+  });
+  it("students and unrelated teachers cannot probe assignment storage", () => {
+    for (const n of [2,6]) for (const size of [0,100,524288000]) {
+      expect(() => asUser(n, `SELECT assert_assignment_upload_quota('${uid(40)}/file',${size})`)).toThrow("Not authorized to upload");
+    }
+  });
+  it("approved co-teachers and administrators retain upload quota checks", () => {
+    expect(asUser(7, `SELECT assert_assignment_upload_quota('${uid(43)}/file',100)`)).toContain("\nt\n");
+    expect(asUser(5, `SELECT assert_assignment_upload_quota('${uid(40)}/file',100)`)).toContain("\nt\n");
   });
   it("new co-teacher codes use a longer secure code without replacing old codes", () => {
     const output = sql("SELECT public._new_co_teacher_code()");

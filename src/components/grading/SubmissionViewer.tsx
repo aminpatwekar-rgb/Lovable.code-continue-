@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Download, FileUp, Loader2, ScanText, ShieldAlert } from "lucide-react";
+import { Download, FileUp, Loader2, ScanText, ShieldAlert, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { analyzeHandwritingFile } from "@/lib/differentiation.functions";
 import { FilePreviewDialog, type PreviewableFile } from "@/components/grading/FilePreviewDialog";
@@ -169,14 +169,24 @@ export function SubmissionViewer({
           </h2>
           <RenderMathText text={typedContent} className="mt-3 text-[15px] leading-7" />
           {inline.length > 0 && (
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {inline.map((f) => (
                 <figure key={f.id}>
-                  <ProxiedFileImage
-                    fileId={f.id}
-                    alt={f.caption || "Student illustration"}
-                    className="w-full rounded-md border border-border object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile({ id: f.id, file_name: f.caption || f.file_name || "Student illustration", mime_type: f.mime_type?.startsWith("image/") ? f.mime_type : "image/jpeg" })}
+                    aria-label={`Enlarge ${f.caption || "student illustration"}`}
+                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-md border border-border bg-muted/20"
+                  >
+                    <ProxiedFileImage
+                      fileId={f.id}
+                      alt={f.caption || "Student illustration"}
+                      className="max-h-80 w-full object-contain"
+                    />
+                    <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow transition group-hover:bg-primary group-hover:text-primary-foreground">
+                      <ZoomIn className="size-3.5" /> Tap to enlarge
+                    </span>
+                  </button>
                   {f.caption && (
                     <figcaption className="mt-1 text-xs text-muted-foreground">
                       {f.caption}

@@ -3,6 +3,7 @@ import { Download, FileText, Loader2, Maximize2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OfficePreview } from "@/components/grading/OfficePreview";
 import { PdfPreview } from "@/components/grading/PdfPreview";
+import { ZoomableImage } from "@/components/grading/ZoomableImage";
 import { useProxiedFileUrl, type PreviewFileSource } from "@/components/grading/useProxiedFileUrl";
 
 export type PreviewableFile = {
@@ -119,7 +120,7 @@ export function FilePreviewDialog({ file, onClose }: { file: PreviewableFile | n
         <main className="min-h-0 flex-1 overflow-auto bg-muted/20">
           {proxyLoading && <div className="flex h-full min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Preparing private preview…</div>}
           {proxyError && <div className="mx-auto max-w-lg p-8 text-center"><p role="alert" className="text-sm text-destructive">{proxyError}</p></div>}
-          {type === "image" && previewUrl && <div className="flex h-full items-center justify-center p-3"><img src={previewUrl} alt={file.file_name} className="max-h-full max-w-full object-contain" /></div>}
+          {type === "image" && previewUrl && <div className="h-full w-full bg-black/5 p-1"><ZoomableImage src={previewUrl} alt={file.file_name} /></div>}
           {type === "pdf" && previewUrl && <PdfPreview url={previewUrl} fileName={file.file_name} />}
           {type === "csv" && previewUrl && (
             <div className="h-full overflow-auto p-3">

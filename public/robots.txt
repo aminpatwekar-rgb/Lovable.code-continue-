@@ -22,3 +22,5 @@ Disallow: /reports
 Disallow: /rubrics
 
 Sitemap: https://workonyx.org/sitemap.xml
+
+# Optional AI-readable site summary: https://workonyx.org/llms.txt

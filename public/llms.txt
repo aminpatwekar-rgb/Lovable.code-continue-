@@ -1,0 +1,21 @@
+# ONYX
+
+> One platform for every classroom: assignments, typed and handwritten submissions, quizzes, grading and feedback.
+
+ONYX is a web-based education platform for teachers, schools, coaching centres, tuition classes and colleges. Its official website is https://workonyx.org.
+
+Students can write typed answers in an editor with paste restrictions or upload images of handwritten work. Teachers can review writing replay, manage classes and assignments, create quizzes, and provide grades and feedback. ONYX also includes AI-assisted handwriting transcription and assessment tools, subject to plan availability. Paste restrictions and AI assessments are assistive safeguards, not proof that work is original or a guarantee of preventing AI-generated answers.
+
+The plans described here are SPARK (free), CORE (₹499 per 30 days), ORBIT (₹2,499 per 30 days), and APEX (bespoke pricing; contact ONYX). See the pricing page for current features, limits and billing terms. This summary is not a subscription offer or a guarantee of feature availability.
+
+## Pages
+
+- [ONYX](https://workonyx.org/): Product overview, classroom workflow, writing replay and interactive paste-lock demonstration.
+- [Pricing](https://workonyx.org/pricing): Current plan prices, features and allowances.
+- [Contact](https://workonyx.org/contact): Contact ONYX for support and bespoke institution enquiries.
+
+## Optional
+
+- [Terms](https://workonyx.org/terms): Terms governing use of ONYX.
+- [Refund Policy](https://workonyx.org/refund-policy): Refund request and review policy.
+- [Privacy Policy](https://workonyx.org/privacy-policy): Information about data handling and privacy.

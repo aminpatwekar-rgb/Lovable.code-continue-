@@ -116,7 +116,7 @@ describe("selected security fixes", () => {
     expect(result.plans.map((plan: { code: string }) => plan.code)).toEqual(["spark"]);
   });
 
-  it("bounds teacher-written assignment email text and removes markup and links", async () => {
+  it("does not pass teacher-written labels into assignment emails", async () => {
     const assignmentId = "00000000-0000-4000-8000-000000000002";
     mocks.from.mockImplementation((table: string) => {
       const query = {
@@ -149,12 +149,10 @@ describe("selected security fixes", () => {
       "assignment-posted",
       "student@example.invalid",
       expect.objectContaining({
-        templateData: expect.objectContaining({
-          title: "x".repeat(120),
-          className: "Class",
+        templateData: {
           assignmentId,
           dueDate: "2026-12-10T10:00:00Z",
-        }),
+        },
       }),
     );
   });

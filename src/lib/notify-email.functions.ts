@@ -100,8 +100,7 @@ export const emailAssignmentPosted = createServerFn({ method: "POST" })
     for (const sid of ids) {
       const p = people.get(sid);
       const ok = await safeSend("assignment-posted", p?.email, {
-        name: p?.full_name, title: assignmentEmailText(a.title), dueDate: a.due_date,
-        className: assignmentEmailText(a.classes?.name), assignmentId: a.id,
+        dueDate: a.due_date, assignmentId: a.id,
       }, `assignment-posted-${a.id}-${sid}`);
       if (ok) sent++;
     }

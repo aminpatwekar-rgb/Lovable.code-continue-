@@ -7,9 +7,9 @@ const due = (d?: string | null) => (d ? `Due ${new Date(d).toUTCString().slice(0
 
 const AssignmentPosted = (p: D) => (
   <OnyxNotice
-    preview={`New assignment: ${p.title ?? 'Assignment'}`}
-    heading={`New assignment in ${p.className ?? 'your class'}`}
-    lines={[`Hi ${p.name || 'there'},`, `"${p.title ?? 'A new assignment'}" was just posted.`, due(p.dueDate)]}
+    preview="A new assignment is available in ONYX"
+    heading="New assignment posted"
+    lines={['A new assignment is available in your class. Open ONYX to view its title and instructions.', due(p.dueDate)]}
     ctaLabel="Open assignment"
     ctaUrl={appUrl(`/assignments/${p.assignmentId ?? ''}`)}
   />
@@ -59,7 +59,7 @@ const CoTeacherRequest = (p: D) => (
 
 export const assignmentPosted = {
   component: AssignmentPosted, displayName: 'New assignment posted',
-  subject: (d: D) => `New assignment: ${d.title ?? 'Assignment'}`,
+  subject: 'New assignment in ONYX',
   previewData: { name: 'Riya', title: 'Lab report 3', className: 'Physics 11A', dueDate: '2026-11-02T10:00:00Z', assignmentId: 'x' },
 } satisfies TemplateEntry
 

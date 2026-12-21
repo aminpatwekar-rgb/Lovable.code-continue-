@@ -4,7 +4,7 @@
 - [x] Apply draft visibility, suspension, paid-feature read, self-grading and secure co-teacher code safeguards
 - [x] Verify existing-account email ownership before institution administrator appointment
 - [x] Exercise the selected safeguards in isolated regression tests (93 tests passed); update only selected finding statuses
-- [ ] Assignment email wording: awaiting confirmation to replace teacher-written title/class labels with a fixed notice
+- [x] Assignment email wording: use a fixed notice and keep teacher-written labels out of the email subject and body
 
 ## Selected December security findings
 - [x] Apply enrolled-student point awards, suspension read guards, and class restoration limits

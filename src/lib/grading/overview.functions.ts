@@ -15,7 +15,7 @@ import type {
  * admins see everything, students are refused.
  */
 
-type Scope = { userId: string; isAdmin: boolean };
+type Scope = { userId: string; isAdmin: boolean; institutionId: string | null };
 
 async function requireGrader(context: { userId: string }): Promise<Scope> {
   const { getActiveCallerScope } = await import("@/lib/grading/class-access.server");
@@ -23,7 +23,7 @@ async function requireGrader(context: { userId: string }): Promise<Scope> {
   if (!scope.isAdmin && !scope.isTeacher) {
     throw new Error("Only teachers can use the grading tab.");
   }
-  return { userId: scope.userId, isAdmin: scope.isAdmin };
+  return { userId: scope.userId, isAdmin: scope.isAdmin, institutionId: scope.institutionId };
 }
 
 /** Reads every row of a query, working around the 1000-row page limit. */
@@ -80,6 +80,16 @@ export const getGradingOverview = createServerFn({ method: "GET" })
           ...(ownedClasses ?? []).map((c) => c.id),
         ]),
       ];
+      if (coTaughtClassIds.length) {
+        const { data: currentClasses, error: scopeError } = await supabaseAdmin
+          .from("classes")
+          .select("id, institution_id")
+          .in("id", coTaughtClassIds);
+        if (scopeError) throw new Error(scopeError.message);
+        coTaughtClassIds = (currentClasses ?? [])
+          .filter((c) => !c.institution_id || c.institution_id === scope.institutionId)
+          .map((c) => c.id);
+      }
     }
 
     let aQuery = supabaseAdmin
@@ -87,26 +97,14 @@ export const getGradingOverview = createServerFn({ method: "GET" })
       .select("id, title, class_id, subject, due_date, max_marks, classes(name)")
       .eq("archived", false);
     if (!scope.isAdmin) {
-      if (coTaughtClassIds.length) {
-        aQuery = aQuery.or(
-          `teacher_id.eq.${scope.userId},class_id.in.(${coTaughtClassIds.join(",")})`,
-        );
-      } else {
-        aQuery = aQuery.eq("teacher_id", scope.userId);
-      }
+      aQuery = aQuery.in("class_id", coTaughtClassIds);
     }
     let qQuery = supabaseAdmin
       .from("quizzes")
       .select("id, title, class_id, kind, classes(name)")
       .eq("archived", false);
     if (!scope.isAdmin) {
-      if (coTaughtClassIds.length) {
-        qQuery = qQuery.or(
-          `teacher_id.eq.${scope.userId},class_id.in.(${coTaughtClassIds.join(",")})`,
-        );
-      } else {
-        qQuery = qQuery.eq("teacher_id", scope.userId);
-      }
+      qQuery = qQuery.in("class_id", coTaughtClassIds);
     }
     const [{ data: assignments, error: aErr }, { data: quizzes, error: qErr }] = await Promise.all([
       aQuery,

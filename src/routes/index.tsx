@@ -222,7 +222,12 @@ function Landing() {
               <Button asChild size="lg" variant="outline" className="bg-card/60 backdrop-blur">
                 <a href="#demo">Try the paste lock</a>
               </Button>
-              <Button asChild size="lg" variant="ghost">
+              <Button
+                asChild
+                size="lg"
+                variant="ghost"
+                className="border border-blue-300/70 bg-gradient-to-r from-blue-100/80 to-violet-100/80 font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-transparent hover:from-blue-600 hover:to-violet-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
                 <Link to="/auth" search={{ mode: "signin" }}>
                   Sign in
                 </Link>

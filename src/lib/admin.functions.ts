@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { csvObjects } from "@/lib/csv";
 import { isValidEmail } from "@/lib/email-validation";
+import { hasVerifiedInvitationEmail } from "@/lib/institution-admin-verification";
 
 /**
  * Permanently deletes a platform user. Admin-only: the caller's role is verified
@@ -940,6 +941,10 @@ export const createInstitutionAdminAccessLink = createServerFn({ method: "POST" 
       .from("profiles").select("id, full_name, role_confirmed_at").eq("email", data.email).maybeSingle();
 
     if (profile) {
+      const { data: account, error: accountError } = await admin.auth.admin.getUserById(profile.id);
+      if (accountError || !hasVerifiedInvitationEmail(account?.user, data.email)) {
+        throw new Error("This account must verify ownership of its email before it can become an institution administrator.");
+      }
       const { data: existingRoles } = await admin.from("user_roles").select("role").eq("user_id", profile.id);
       if ((existingRoles ?? []).some((r: { role: string }) => r.role === "admin")) {
         throw new Error("That account is a platform administrator and cannot be made an institution admin.");

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Selected December 21 security findings
+- [x] Apply draft visibility, suspension, paid-feature read, self-grading and secure co-teacher code safeguards
+- [x] Verify existing-account email ownership before institution administrator appointment
+- [x] Exercise the selected safeguards in isolated regression tests (93 tests passed); update only selected finding statuses
+- [ ] Assignment email wording: awaiting confirmation to replace teacher-written title/class labels with a fixed notice
+
 ## Selected December security findings
 - [x] Apply enrolled-student point awards, suspension read guards, and class restoration limits
 - [x] Validate resource file ownership and actual sizes at registration

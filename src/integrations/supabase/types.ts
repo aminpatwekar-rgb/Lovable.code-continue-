@@ -2589,6 +2589,14 @@ export type Database = {
         Args: { _submission_id: string; _user_id: string }
         Returns: boolean
       }
+      selected_class_read_feature: {
+        Args: { _class_id: string; _key: string }
+        Returns: boolean
+      }
+      selected_rubric_read_feature: {
+        Args: { _rubric_id: string }
+        Returns: boolean
+      }
       set_institution_plan: {
         Args: { _institution_id: string; _plan_code: string }
         Returns: undefined

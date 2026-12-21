@@ -150,7 +150,7 @@ describe("selected security fixes", () => {
       "student@example.invalid",
       expect.objectContaining({
         templateData: expect.objectContaining({
-          title: ` ${"x".repeat(119)}`,
+          title: "x".repeat(120),
           className: "Class",
           assignmentId,
           dueDate: "2026-12-10T10:00:00Z",
@@ -359,7 +359,7 @@ describe("selected security fixes", () => {
       "student@example.invalid",
       expect.objectContaining({
         templateData: expect.objectContaining({
-          title: " Essay",
+          title: "Essay",
           className: "History",
         }),
       }),

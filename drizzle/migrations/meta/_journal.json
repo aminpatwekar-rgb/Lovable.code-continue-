@@ -246,6 +246,20 @@
       "when": 1797588000000,
       "tag": "0034_orbit_institution_teacher_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797854757444,
+      "tag": "0035_selected_assignment_visibility_entitlement_and_self_grading_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797854805527,
+      "tag": "0036_preserve_paid_class_collaborator_read_access",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { teacherClassIds, teacherOwnedFilter } from "@/lib/teacher-scope";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   BookOpen,
@@ -50,6 +50,7 @@ function Stat({
   tone = "text-primary bg-primary/10 border-primary/20",
   to,
   search,
+  index = 0,
 }: {
   icon: typeof GraduationCap;
   label: string;
@@ -57,7 +58,9 @@ function Stat({
   tone?: string;
   to?: string;
   search?: Record<string, string>;
+  index?: number;
 }) {
+  const reduceMotion = useReducedMotion();
   const content = (
     <>
       <div className="flex items-center justify-between">
@@ -76,14 +79,21 @@ function Stat({
 
   if (to) {
     return (
-      <Link
-        to={to}
-        {...(search ? { search } : {})}
-        aria-label={`${label}: ${value}. Open ${label.toLowerCase()}.`}
-        className="panel relative block overflow-hidden bg-card p-3.5 sm:p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 group"
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.24, delay: reduceMotion ? 0 : index * 0.05 }}
+        className="h-full"
       >
-        {content}
-      </Link>
+        <Link
+          to={to}
+          {...(search ? { search } : {})}
+          aria-label={`${label}: ${value}. Open ${label.toLowerCase()}.`}
+          className="panel relative block h-full overflow-hidden bg-card p-3.5 sm:p-5 transition-all duration-150 motion-safe:hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 group"
+        >
+          {content}
+        </Link>
+      </motion.div>
     );
   }
 
@@ -93,6 +103,7 @@ function Stat({
 function Dashboard() {
   const { profile, role, user } = useAuth();
   const { effectiveRole } = useViewRole();
+  const reduceMotion = useReducedMotion();
 
   const isTeacherView = effectiveRole === "teacher" || effectiveRole === "admin";
 
@@ -266,6 +277,7 @@ function Dashboard() {
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat
+              index={0}
               icon={GraduationCap}
               label="Active Classes"
               value={d?.classes ?? 0}
@@ -273,6 +285,7 @@ function Dashboard() {
               to="/classes"
             />
             <Stat
+              index={1}
               icon={Users}
               label="Enrolled Students"
               value={d?.students ?? 0}
@@ -280,6 +293,7 @@ function Dashboard() {
               to="/classes"
             />
             <Stat
+              index={2}
               icon={BookOpen}
               label="Active Assignments"
               value={d?.assignments.length ?? 0}
@@ -288,6 +302,7 @@ function Dashboard() {
               search={{ tab: "all" }}
             />
             <Stat
+              index={3}
               icon={FileClock}
               label="Pending Review"
               value={d?.pending ?? 0}
@@ -354,19 +369,19 @@ function Dashboard() {
                     key={a.id}
                     className={i >= 4 ? "hidden sm:block" : undefined}
                     layout
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
+                    exit={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
                     transition={{
-                      delay: Math.min(i * 0.035, 0.3),
-                      duration: 0.22,
+                      delay: reduceMotion ? 0 : Math.min(i * 0.035, 0.3),
+                      duration: reduceMotion ? 0 : 0.22,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
                     <Link
                       to="/assignments/$assignmentId"
                       params={{ assignmentId: a.id }}
-                      className="panel p-4 block transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 bg-card group"
+                      className="panel p-4 block transition-all duration-150 motion-safe:hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 bg-card group"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-semibold text-sm text-foreground line-clamp-1 group-hover:text-primary transition-colors">
@@ -446,6 +461,7 @@ function Dashboard() {
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat
+              index={0}
               icon={Clock}
               label="Pending Work"
               value={list.length - done}
@@ -454,6 +470,7 @@ function Dashboard() {
               search={{ tab: "upcoming" }}
             />
             <Stat
+              index={1}
               icon={AlertTriangle}
               label="Overdue"
               value={overdue}
@@ -462,6 +479,7 @@ function Dashboard() {
               search={{ tab: "overdue" }}
             />
             <Stat
+              index={2}
               icon={CheckCircle2}
               label="Completed"
               value={done}
@@ -470,6 +488,7 @@ function Dashboard() {
               search={{ tab: "done" }}
             />
             <Stat
+              index={3}
               icon={GraduationCap}
               label="Enrolled Classes"
               value={student.data?.classes ?? 0}
@@ -548,15 +567,18 @@ function Dashboard() {
                         key={a.id}
                         className={i >= 4 ? "hidden sm:block" : undefined}
                         layout
-                        initial={{ opacity: 0, y: 8 }}
+                        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ delay: Math.min(i * 0.035, 0.3), duration: 0.22 }}
+                        exit={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
+                        transition={{
+                          delay: reduceMotion ? 0 : Math.min(i * 0.035, 0.3),
+                          duration: reduceMotion ? 0 : 0.22,
+                        }}
                       >
                         <Link
                           to="/assignments/$assignmentId"
                           params={{ assignmentId: a.id }}
-                          className="panel p-4 block transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 bg-card group"
+                          className="panel p-4 block transition-all duration-150 motion-safe:hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 bg-card group"
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">

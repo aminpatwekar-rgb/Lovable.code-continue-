@@ -48,3 +48,7 @@
 - [x] Add product workflow previews
 - [x] Add Terms, refund information, and Contact pages
 - [x] Validate public pages and save changes
+
+## Navigation and dashboard polish
+- [x] Group existing navigation and add restrained, reduced-motion-aware dashboard card entrances
+- [x] Verify compilation, loaded dashboard cards, sidebar collapse, desktop/mobile navigation and reduced-motion mode (browser checks passed; focused lint retains one pre-existing any-type warning)

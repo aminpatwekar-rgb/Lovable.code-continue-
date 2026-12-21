@@ -5,6 +5,7 @@
 - [x] Verify existing-account email ownership before institution administrator appointment
 - [x] Exercise the selected safeguards in isolated regression tests (93 tests passed); update only selected finding statuses
 - [x] Assignment email wording: use a fixed notice and keep teacher-written labels out of the email subject and body
+- [x] Institution administrator appointment no longer sends password-reset emails to existing accounts; preserve self-service recovery and new-account invitations
 
 ## Selected December security findings
 - [x] Apply enrolled-student point awards, suspension read guards, and class restoration limits

@@ -903,7 +903,7 @@ export const deleteInstitution = createServerFn({ method: "POST" })
 /**
  * Platform admin only: appoint an institution admin and return a one-time sign-in link to share
  * directly, so appointing someone never depends on the app being able to send email.
- * New people get an invitation link; existing accounts get a password-setup link.
+ * New people get an invitation link; existing accounts keep their usual sign-in.
  */
 export const createInstitutionAdminAccessLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -961,9 +961,8 @@ export const createInstitutionAdminAccessLink = createServerFn({ method: "POST" 
       }).eq("id", profile.id);
       if (updateError) throw new Error("The role is set, but the institution could not be saved: " + updateError.message);
 
-      // Existing accounts: send the password-reset email to the account owner; never hand a reset link to the admin.
-      const { error: resetError } = await admin.auth.resetPasswordForEmail(data.email, { redirectTo });
-      if (resetError) throw new Error("The role is set, but the sign-in email could not be sent: " + resetError.message);
+      // Appointment must not initiate password recovery for someone else's account.
+      // Existing users keep their usual sign-in and may request recovery themselves.
       return { link: "", existingAccount: true };
     }
 

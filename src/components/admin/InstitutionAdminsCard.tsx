@@ -107,7 +107,7 @@ export function InstitutionAdminsCard({
         toast.success("Admin appointed. Copy the link below and send it to them yourself.");
       } else {
         setAccessLink(null);
-        toast.success(`Admin appointed. A sign-in email was sent to ${result.email}.`);
+        toast.success("Admin appointed. They can sign in with their existing ONYX account.");
       }
       setInviteName(""); setInviteEmail("");
       await refresh();
@@ -201,7 +201,7 @@ export function InstitutionAdminsCard({
             {linkInstead.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <KeyRound className="mr-2 size-4" />}Get a link instead
           </Button>
           <p className="text-xs text-muted-foreground">
-            The invitation sends an email. If email isn't arriving, "Get a link instead" appoints them without email and gives you a one-time link to send yourself.
+            The invitation sends an email. "Get a link instead" gives new users a one-time invitation link to share privately. Existing users are appointed without email and keep their usual sign-in.
           </p>
         </div>
       </div>

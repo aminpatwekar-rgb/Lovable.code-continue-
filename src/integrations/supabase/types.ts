@@ -707,6 +707,25 @@ export type Database = {
           },
         ]
       }
+      class_join_attempts: {
+        Row: {
+          attempted_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       class_members: {
         Row: {
           class_id: string
@@ -2314,6 +2333,10 @@ export type Database = {
       admin_transfer_class: {
         Args: { _class_id: string; _new_teacher: string }
         Returns: undefined
+      }
+      assert_assignment_upload_quota: {
+        Args: { _object_name: string; _size: number }
+        Returns: boolean
       }
       assert_storage_available: {
         Args: { _additional_bytes: number }

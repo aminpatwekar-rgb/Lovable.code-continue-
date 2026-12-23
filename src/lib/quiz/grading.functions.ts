@@ -133,7 +133,7 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
 
     if (!rewardEligible) return { score, max, needsManual, badges: [] as string[] };
 
-    await supabaseAdmin.from("student_points").insert({
+    const { error: pointsError } = await supabaseAdmin.from("student_points").insert({
       student_id: attempt.student_id,
       class_id: quiz?.class_id ?? null,
       source: "quiz",
@@ -141,6 +141,7 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
       points: Math.round(score),
       note: quiz?.title ?? "Quiz",
     });
+    if (pointsError) console.error("Quiz reward not saved (student_points)", pointsError);
 
     // Automatic badges — awarded by the platform, never by the student.
     const earned: string[] = [];
@@ -160,7 +161,7 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
         .eq("code", code)
         .maybeSingle();
       if (!badge) continue;
-      await supabaseAdmin.from("student_badges").upsert(
+      const { error: badgeError } = await supabaseAdmin.from("student_badges").upsert(
         {
           student_id: attempt.student_id,
           badge_id: badge.id,
@@ -169,6 +170,7 @@ export const finalizeQuizAttempt = createServerFn({ method: "POST" })
         },
         { onConflict: "student_id,badge_id,class_id", ignoreDuplicates: true },
       );
+      if (badgeError) console.error("Quiz reward not saved (student_badges)", badgeError);
     }
 
     return { score, max, needsManual, badges: earned };

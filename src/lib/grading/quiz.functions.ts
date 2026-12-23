@@ -222,7 +222,7 @@ export const saveQuizAttemptGrade = createServerFn({ method: "POST" })
     // Keep the points ledger in step: the student already received points for the automatic part.
     const delta = Math.round(score) - Math.round(oldScore);
     if (delta !== 0) {
-      await supabaseAdmin.from("student_points").insert({
+      const { error: pointsError } = await supabaseAdmin.from("student_points").insert({
         student_id: attempt.student_id,
         class_id: quiz.class_id,
         source: "quiz",
@@ -230,6 +230,7 @@ export const saveQuizAttemptGrade = createServerFn({ method: "POST" })
         points: delta,
         note: `${quiz.title} (teacher marks)`,
       });
+      if (pointsError) console.error("Quiz reward not saved (student_points)", pointsError);
     }
 
     // Automatic badges, same rules as when a quiz is graded instantly.
@@ -250,7 +251,7 @@ export const saveQuizAttemptGrade = createServerFn({ method: "POST" })
         .eq("code", code)
         .maybeSingle();
       if (!badge) continue;
-      await supabaseAdmin.from("student_badges").upsert(
+      const { error: badgeError } = await supabaseAdmin.from("student_badges").upsert(
         {
           student_id: attempt.student_id,
           badge_id: badge.id,
@@ -259,6 +260,7 @@ export const saveQuizAttemptGrade = createServerFn({ method: "POST" })
         },
         { onConflict: "student_id,badge_id,class_id", ignoreDuplicates: true },
       );
+      if (badgeError) console.error("Quiz reward not saved (student_badges)", badgeError);
     }
 
     return { score, max, finished };

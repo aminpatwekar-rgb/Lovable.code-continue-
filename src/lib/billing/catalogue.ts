@@ -88,7 +88,6 @@ export const plans: Plan[] = [
     ai: "50 AI quiz questions/month",
     features: [
       "Everything in SPARK",
-      "Unlimited assignments and manual quizzes",
       "More classroom capacity and storage",
       "Expanded AI quiz generation",
     ],
@@ -109,11 +108,6 @@ export const plans: Plan[] = [
         title: "Everything in SPARK",
         description:
           "Includes core submissions, grading and feedback, resources, announcements and discussions.",
-      },
-      {
-        title: "Unlimited assignments and manual quizzes",
-        description:
-          "Assignment creation and manually authored quizzes remain unlimited; manual quiz questions are not capped by this plan.",
       },
       {
         title: "Designed for one faculty",

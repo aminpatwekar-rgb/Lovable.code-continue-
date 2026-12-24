@@ -7,8 +7,8 @@ export const Route = createFileRoute("/pricing")({
   head: () =>
     publicHead(
       "/pricing",
-      "ONYX Pricing — SPARK, CORE, ORBIT & APEX",
-      "Compare ONYX plans: SPARK free, CORE ₹499, ORBIT ₹2,499 per 30 days, and bespoke APEX for institutions.",
+      "ONYX Pricing for Schools, Coaching Centres & Colleges",
+      "Assignment, quiz and grading software plans: SPARK free, CORE ₹499, ORBIT ₹2,499 per 30 days, and custom APEX for institutions.",
     ),
   component: PricingPage,
 });

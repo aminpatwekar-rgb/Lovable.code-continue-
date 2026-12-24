@@ -22,6 +22,7 @@ export const Route = createFileRoute("/privacy-policy")({
         content: "How ONYX collects, uses, shares and protects personal information.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://workonyx.org/privacy-policy" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonicalLink("/privacy-policy")],

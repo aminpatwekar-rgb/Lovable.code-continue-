@@ -180,13 +180,13 @@ function Landing() {
             </div>
 
             <h1
-              className="lp-rise mt-6 text-5xl leading-[1.05] sm:text-6xl"
+              className="lp-rise mt-6 text-4xl leading-[1.1] sm:text-5xl"
               style={{ "--rd": 1 } as CSSProperties}
             >
-              Know the work is
+              Assignment software for schools, colleges and
               <br />
               <span className="relative inline-block">
-                <span className="text-display lp-aurora-text">really theirs.</span>
+                <span className="text-display lp-aurora-text">coaching centres.</span>
                 <svg className="lp-scribble" viewBox="0 0 200 14" aria-hidden="true">
                   <defs>
                     <linearGradient id="lp-scribble-grad" x1="0" y1="0" x2="1" y2="0">

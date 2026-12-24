@@ -237,10 +237,10 @@ function Classes() {
                   <Label htmlFor="cocode">Co-teacher code</Label>
                   <Input
                     id="cocode"
-                    maxLength={6}
+                    maxLength={16}
                     value={coCode}
                     onChange={(e) => setCoCode(e.target.value.toUpperCase())}
-                    placeholder="AB12CD"
+                    placeholder="A1B2C3D4E5F60789"
                     className="font-mono tracking-[0.3em] uppercase"
                   />
                 </div>
@@ -357,10 +357,10 @@ function Classes() {
                   <Label htmlFor="code">Join code</Label>
                   <Input
                     id="code"
-                    maxLength={6}
+                    maxLength={12}
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
-                    placeholder="AB12CD"
+                    placeholder="AB12CD34EF56"
                     className="font-mono tracking-[0.3em] uppercase"
                   />
                 </div>

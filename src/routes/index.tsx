@@ -32,13 +32,13 @@ import { WorkflowPreviews } from "@/components/landing/WorkflowPreviews";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ONYX — Know the work is really theirs" },
+      { title: "ONYX: Paste-Locked Assignments & Writing Replay for Schools" },
       {
         name: "description",
         content:
           "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
       },
-      { property: "og:title", content: "ONYX — Know the work is really theirs" },
+      { property: "og:title", content: "ONYX: Paste-Locked Assignments & Writing Replay for Schools" },
       {
         property: "og:description",
         content:
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://workonyx.org" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "ONYX — Know the work is really theirs" },
+      { name: "twitter:title", content: "ONYX: Paste-Locked Assignments & Writing Replay for Schools" },
       {
         name: "twitter:description",
         content:
@@ -325,7 +325,12 @@ function Landing() {
             {FAQS.map((f) => (
               <AccordionItem key={f.q} value={f.q}>
                 <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
+                <AccordionContent
+                  forceMount
+                  className="text-muted-foreground [[data-state=closed]>&]:hidden"
+                >
+                  {f.a}
+                </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

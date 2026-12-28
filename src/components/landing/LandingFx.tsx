@@ -128,7 +128,7 @@ export function HeroPreview() {
             </div>
 
             <div className="relative mt-6">
-              <svg viewBox="0 0 360 120" className="w-full" fill="none">
+              <svg viewBox="0 0 360 120" className="w-full" fill="none" aria-hidden="true">
                 <defs>
                   <linearGradient
                     id="lp-ink-grad"
@@ -200,7 +200,7 @@ export function HeroPreview() {
             className="lp-float glass flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs shadow-[var(--shadow-lift)]"
             style={{ "--fd": "-2s" } as CSSProperties}
           >
-            <svg viewBox="0 0 44 44" className="size-10 -rotate-90" fill="none">
+            <svg viewBox="0 0 44 44" className="size-10 -rotate-90" fill="none" aria-hidden="true">
               <circle cx="22" cy="22" r="18" strokeWidth="4" className="stroke-muted" />
               <circle
                 cx="22"

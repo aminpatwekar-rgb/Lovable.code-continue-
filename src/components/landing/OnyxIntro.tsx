@@ -355,11 +355,11 @@ export function OnyxIntro() {
             aria-label={
               needsTap
                 ? savedSoundOn && soundOn
-                  ? "Sound is saved as on; tap anywhere to start it"
-                  : "Turn on sound"
+                  ? "Saved on · tap anywhere to start sound"
+                  : "Tap for sound"
                 : soundOn
-                  ? "Mute sound"
-                  : "Unmute sound"
+                  ? "Sound on, mute"
+                  : "Sound off, unmute"
             }
             onClick={onSoundClick}
           >

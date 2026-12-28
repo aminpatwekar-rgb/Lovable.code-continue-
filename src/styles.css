@@ -1391,7 +1391,7 @@ html.oi-lock {
   border-radius: 999px;
   background: oklch(1 0 0 / 0.06);
   color: oklch(1 0 0 / 0.72);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   opacity: 0;
@@ -1421,7 +1421,7 @@ html.oi-lock {
   border-radius: 999px;
   background: oklch(1 0 0 / 0.06);
   color: oklch(1 0 0 / 0.72);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1668,6 +1668,14 @@ html[data-intro="playing"] .lp-scrub-fill {
   color: transparent;
   -webkit-text-fill-color: transparent;
   animation: lp-flow 7s linear infinite;
+}
+@media (forced-colors: active) {
+  .lp-aurora-text {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+    animation: none;
+  }
 }
 @keyframes lp-flow {
   to {

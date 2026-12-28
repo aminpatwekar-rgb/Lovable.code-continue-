@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { canonicalLink } from "@/lib/seo";
+import { SkipToContent } from "@/components/public/PublicLayout";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
@@ -276,8 +277,14 @@ function AuthPage() {
     else toast.success("Password reset link sent");
   }
 
+  useEffect(() => {
+    document.title = mode === "signup" ? "Create your account — ONYX" : "Sign in — ONYX";
+  }, [mode]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-12">
+    <div className="min-h-screen">
+      <SkipToContent />
+      <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center px-4 py-12 focus:outline-none">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -573,6 +580,7 @@ function AuthPage() {
           </>
         )}
       </motion.div>
+      </main>
     </div>
   );
 }

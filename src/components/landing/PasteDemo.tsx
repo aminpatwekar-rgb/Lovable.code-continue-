@@ -70,9 +70,9 @@ export function PasteDemo() {
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 text-sm">
         <span className="inline-flex items-center gap-2 font-medium">
           {flagged ? (
-            <ShieldAlert className="size-4 text-warning" />
+            <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
           ) : (
-            <ShieldCheck className="size-4 text-success" />
+            <ShieldCheck className="size-4 text-success" aria-hidden="true" />
           )}
           Locked typed editor
         </span>
@@ -87,6 +87,7 @@ export function PasteDemo() {
           id="paste-demo"
           rows={4}
           spellCheck={false}
+          aria-describedby="paste-demo-status"
           placeholder="Type your answer here… then try to paste something in."
           onPaste={block("Paste blocked")}
           onCopy={block("Copy blocked")}
@@ -100,7 +101,7 @@ export function PasteDemo() {
           )}
         />
 
-        <div className="mt-4 min-h-[5.5rem]" aria-live="polite">
+        <div id="paste-demo-status" className="mt-4 min-h-[5.5rem]" aria-live="polite">
           {flagged ? (
             <>
               <p className="lp-pop text-sm font-semibold">
@@ -112,7 +113,8 @@ export function PasteDemo() {
               <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
                 {attempts.map((a) => (
                   <li key={a.id} className="lp-pop flex items-center gap-2">
-                    <ShieldAlert className="size-3.5 shrink-0 text-warning" /> {a.label}
+                    <ShieldAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />{" "}
+                    {a.label}
                   </li>
                 ))}
               </ul>

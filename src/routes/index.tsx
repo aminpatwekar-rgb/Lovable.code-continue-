@@ -26,7 +26,7 @@ import {
 import { canonicalLink, faqLd, jsonLd, ORGANIZATION_LD, SOFTWARE_LD, WEBSITE_LD } from "@/lib/seo";
 import { AuroraBackdrop, HeroPreview, Reveal, SpotlightCard } from "@/components/landing/LandingFx";
 import { PricingTable } from "@/components/public/PricingTable";
-import { PublicFooter } from "@/components/public/PublicLayout";
+import { PublicFooter, SkipToContent } from "@/components/public/PublicLayout";
 import { WorkflowPreviews } from "@/components/landing/WorkflowPreviews";
 
 export const Route = createFileRoute("/")({
@@ -136,6 +136,7 @@ function Landing() {
 
   return (
     <div className="landing relative isolate min-h-screen overflow-x-clip">
+      <SkipToContent />
       <OnyxIntro />
       <AuroraBackdrop />
 
@@ -161,8 +162,8 @@ function Landing() {
           <Button asChild variant="ghost" size="sm" className="md:hidden">
             <Link to="/pricing">Pricing</Link>
           </Button>
-          <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          <Button type="button" variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
+            {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
           </Button>
           <Button asChild size="sm">
             <Link to="/auth">Get started</Link>
@@ -170,7 +171,7 @@ function Landing() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-5 focus:outline-none">
         <section className="grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           <div className="max-w-3xl">
             <div className="lp-rise" style={{ "--rd": 0 } as CSSProperties}>
@@ -322,10 +323,13 @@ function Landing() {
             Frequently asked questions
           </h2>
           <Accordion type="single" collapsible className="mt-8">
-            {FAQS.map((f) => (
+            {FAQS.map((f, i) => (
               <AccordionItem key={f.q} value={f.q}>
-                <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
+                <AccordionTrigger className="text-left" aria-controls={`faq-answer-${i}`}>
+                  {f.q}
+                </AccordionTrigger>
                 <AccordionContent
+                  id={`faq-answer-${i}`}
                   forceMount
                   className="text-muted-foreground [[data-state=closed]>&]:hidden"
                 >

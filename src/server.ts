@@ -44,12 +44,34 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function withProductionSecurityHeaders(request: Request, response: Response): Response {
+  let hostname = "";
+  try {
+    hostname = new URL(request.url).hostname.toLowerCase();
+  } catch {
+    return response;
+  }
+  // Only apply framing restrictions on the public production host so Lovable preview iframes continue to work.
+  if (hostname !== "workonyx.org" && hostname !== "www.workonyx.org") return response;
+  const headers = new Headers(response.headers);
+  if (!headers.has("X-Frame-Options")) headers.set("X-Frame-Options", "SAMEORIGIN");
+  if (!headers.has("Permissions-Policy")) {
+    headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=()");
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return withProductionSecurityHeaders(request, normalized);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

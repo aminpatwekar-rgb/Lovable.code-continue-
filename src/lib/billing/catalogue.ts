@@ -28,7 +28,7 @@ export const plans: Plan[] = [
     code: "spark",
     name: "SPARK",
     price: 0,
-    description: "Zero-Friction Sandbox & Pilot Cohort",
+    description: "Free starter plan for one class",
     classes: "1 class",
     students: `${catalogueLimits.spark.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.spark.storageBytes),
@@ -81,7 +81,7 @@ export const plans: Plan[] = [
     code: "core",
     name: "CORE",
     price: 499,
-    description: "Single-Faculty Classroom Utility",
+    description: "For one teacher running a few classes",
     classes: "3 classes",
     students: `${catalogueLimits.core.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.core.storageBytes),
@@ -98,7 +98,7 @@ export const plans: Plan[] = [
       },
       {
         title: "1 GB cloud storage",
-        description: "A larger storage allowance for class resources and submitted work.",
+        description: "1 GB for class resources and student submissions.",
       },
       {
         title: "50 AI quiz questions/month",
@@ -120,7 +120,7 @@ export const plans: Plan[] = [
     code: "orbit",
     name: "ORBIT",
     price: 2499,
-    description: "Multi-Cohort Powerhouse & Proctoring",
+    description: "For larger teams, departments, and proctored quizzes",
     classes: "10 classes",
     students: `${catalogueLimits.orbit.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.orbit.storageBytes),
@@ -143,7 +143,7 @@ export const plans: Plan[] = [
       {
         title: "10 GB cloud storage",
         description:
-          "More space for course resources, assignment attachments and student submissions.",
+          "10 GB for course resources, assignment attachments, and student submissions.",
       },
       {
         title: "200 AI quiz questions/month",
@@ -151,12 +151,11 @@ export const plans: Plan[] = [
       },
       {
         title: "Advanced grading and rubrics",
-        description:
-          "Use rubric-oriented grading workflows to assess work against defined criteria.",
+        description: "Grade submissions against your own rubric criteria.",
       },
       {
         title: "Attendance and classroom management",
-        description: "Organise class attendance and day-to-day classroom activities.",
+        description: "Take attendance and manage daily class tasks.",
       },
       {
         title: "Quiz controls",
@@ -170,11 +169,11 @@ export const plans: Plan[] = [
       {
         title: "Advanced analytics and progress reports",
         description:
-          "Track class performance with deeper analytics and generate progress reports for students and classes.",
+          "View class analytics and generate progress reports for students and classes.",
       },
       {
         title: "CSV import",
-        description: "Bring in students and other data in bulk from CSV files.",
+        description: "Import students and other data in bulk from CSV files.",
       },
       {
         title: "Institution workspace",

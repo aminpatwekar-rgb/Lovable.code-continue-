@@ -117,7 +117,7 @@ const FAQS = [
   },
   {
     q: "Can ONYX prove a student used AI?",
-    a: "No tool can prove that. ONYX gives you evidence instead: blocked paste attempts, typing time, sudden jumps in text and a replay of how the answer grew. On ORBIT and above you can also run an AI check on submissions you choose. You make the final call.",
+    a: "No tool can prove that. ONYX gives you evidence instead: blocked paste attempts, typing time, sudden jumps in text and a replay of how the answer was typed. On ORBIT and above you can also run an AI check on submissions you choose. You make the final call.",
   },
   {
     q: "Can students submit handwritten work?",
@@ -175,7 +175,7 @@ function Landing() {
           <div className="max-w-3xl">
             <div className="lp-rise" style={{ "--rd": 0 } as CSSProperties}>
               <span className="lp-chip inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
-                <CheckCircle2 className="size-3.5 text-success" /> Stop policing. Start teaching.
+                <CheckCircle2 className="size-3.5 text-success" /> Built for schools and colleges
               </span>
             </div>
 
@@ -204,8 +204,8 @@ function Landing() {
               className="lp-rise mt-6 max-w-xl text-lg text-muted-foreground"
               style={{ "--rd": 2 } as CSSProperties}
             >
-              ONYX blocks paste, shows you how every typed answer was written, and keeps handwritten
-              and typed work together for grading. Spend less time checking and more time teaching.
+              ONYX blocks paste, replays how each typed answer was written, and keeps handwritten
+              and typed work in one grading queue.
             </p>
 
             <div
@@ -273,10 +273,10 @@ function Landing() {
                 id="features-heading"
                 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
               >
-                Evidence, not guesswork.
+                See how the work was made
               </h2>
               <p className="mt-3 text-muted-foreground">
-                ONYX shows you how the work was made. You decide what it means.
+                ONYX records paste attempts, typing time, and revisions. You decide what they mean.
               </p>
             </div>
           </Reveal>
@@ -301,10 +301,10 @@ function Landing() {
           <div className="mb-8 max-w-2xl">
             <p className="text-sm font-medium text-primary">ONYX plans</p>
             <h2 id="pricing-heading" className="mt-3 text-3xl font-semibold sm:text-4xl">
-              Start free. Grow on your terms.
+              Start free, upgrade when you need more
             </h2>
             <p className="mt-3 text-muted-foreground">
-              From a first classroom to an institution-wide rollout.
+              Run one class for free, or roll ONYX out across a whole school or college.
             </p>
           </div>
           <PricingTable />
@@ -339,10 +339,10 @@ function Landing() {
         <Reveal className="pb-24">
           <section className="lp-band px-6 py-12 text-center sm:px-12 sm:py-16">
             <h2 className="mx-auto max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-              Spend your time teaching, not checking.
+              Try ONYX with your next assignment.
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-white/80">
-              Set up a class, post an assignment, and see how every answer was written.
+              Set up a class, post an assignment, and review how each answer was written.
             </p>
             <Button asChild size="lg" className="mt-7 bg-white text-neutral-900 hover:bg-white/90">
               <Link to="/auth">

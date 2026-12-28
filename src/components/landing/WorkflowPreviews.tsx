@@ -59,12 +59,13 @@ export function WorkflowPreviews() {
   return (
     <section className="pb-20" aria-labelledby="workflow-heading">
       <div className="mb-8 max-w-2xl">
-        <p className="text-sm font-medium text-primary">From page to feedback</p>
+        <p className="text-sm font-medium text-primary">How it works</p>
         <h2 id="workflow-heading" className="mt-3 text-3xl font-semibold sm:text-4xl">
-          The work stays at the centre.
+          Collect pages, grade them, return feedback.
         </h2>
         <p className="mt-3 text-muted-foreground">
-          Collect handwritten pages. Review each submission. Release feedback when it’s ready.
+          Students upload handwritten pages. You review each submission and release feedback when
+          it’s ready.
         </p>
       </div>
       <div className="grid gap-8 md:grid-cols-2">

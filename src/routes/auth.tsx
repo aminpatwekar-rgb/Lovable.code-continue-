@@ -45,6 +45,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Sign in — ONYX" },
       { property: "og:description", content: "Access your classes, assignments and submissions." },
       { property: "og:url", content: "https://workonyx.org/auth" },
+      { name: "robots", content: "noindex, follow" },
     ],
     links: [canonicalLink("/auth")],
   }),

@@ -1,15 +1,39 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { PricingTable } from "@/components/public/PricingTable";
 import { publicHead } from "@/lib/public-head";
+import { breadcrumbLd, jsonLd, SITE_URL, SOFTWARE_LD } from "@/lib/seo";
+import { plans } from "@/lib/billing/catalogue";
+
+const PRICING_TITLE = "ONYX Pricing for Schools, Coaching Centres & Colleges";
+const PRICING_DESCRIPTION =
+  "Assignment, quiz and grading software plans: SPARK free, CORE ₹499, ORBIT ₹2,499 per 30 days, and custom APEX for institutions.";
 
 export const Route = createFileRoute("/pricing")({
-  head: () =>
-    publicHead(
-      "/pricing",
-      "ONYX Pricing for Schools, Coaching Centres & Colleges",
-      "Assignment, quiz and grading software plans: SPARK free, CORE ₹499, ORBIT ₹2,499 per 30 days, and custom APEX for institutions.",
-    ),
+  head: () => ({
+    ...publicHead("/pricing", PRICING_TITLE, PRICING_DESCRIPTION),
+    scripts: [
+      jsonLd({
+        ...SOFTWARE_LD,
+        offers: plans
+          .filter((p) => p.price !== null)
+          .map((p) => ({
+            "@type": "Offer",
+            name: `${p.name} Plan`,
+            description: p.description,
+            price: p.price,
+            priceCurrency: "INR",
+            url: `${SITE_URL}/pricing`,
+          })),
+      }),
+      jsonLd(
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Pricing", path: "/pricing" },
+        ]),
+      ),
+    ],
+  }),
   component: PricingPage,
 });
 function PricingPage() {
@@ -24,6 +48,40 @@ function PricingPage() {
         </p>
       </div>
       <PricingTable />
+      <section className="mt-14 border-t border-border pt-10">
+        <h2 className="text-xl font-semibold tracking-tight">Explore what every plan supports</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+          Learn how ONYX handles typed assignments, process tracking, and handwritten work across
+          schools, colleges, and coaching centres.
+        </p>
+        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 text-sm">
+          <li>
+            <Link to="/paste-locked-assignments" className="text-primary hover:underline">
+              Paste-locked assignments
+            </Link>
+          </li>
+          <li>
+            <Link to="/writing-replay" className="text-primary hover:underline">
+              Writing replay
+            </Link>
+          </li>
+          <li>
+            <Link to="/handwritten-grading" className="text-primary hover:underline">
+              Handwritten &amp; typed grading
+            </Link>
+          </li>
+          <li>
+            <Link to="/about" className="text-primary hover:underline">
+              About ONYX
+            </Link>
+          </li>
+          <li>
+            <Link to="/contact" className="text-primary hover:underline">
+              Contact for APEX pricing
+            </Link>
+          </li>
+        </ul>
+      </section>
     </PublicLayout>
   );
 }

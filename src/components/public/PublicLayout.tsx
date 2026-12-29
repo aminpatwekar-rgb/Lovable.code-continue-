@@ -9,8 +9,20 @@ export function PublicFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <span>ONYX — Online Network for Yielding Xcellence.</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-3">
+          <Link to="/paste-locked-assignments" className="hover:text-foreground">
+            Paste-Lock
+          </Link>
+          <Link to="/writing-replay" className="hover:text-foreground">
+            Writing Replay
+          </Link>
+          <Link to="/handwritten-grading" className="hover:text-foreground">
+            Handwritten Grading
+          </Link>
           <Link to="/pricing" className="hover:text-foreground">
             Pricing
+          </Link>
+          <Link to="/about" className="hover:text-foreground">
+            About
           </Link>
           <Link to="/privacy-policy" className="hover:text-foreground">
             Privacy Policy

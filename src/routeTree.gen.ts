@@ -11,13 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as HandwrittenGradingRouteImport } from './routes/handwritten-grading'
+import { Route as PasteLockedAssignmentsRouteImport } from './routes/paste-locked-assignments'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WritingReplayRouteImport } from './routes/writing-replay'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
@@ -63,6 +67,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -71,6 +80,16 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HandwrittenGradingRoute = HandwrittenGradingRouteImport.update({
+  id: '/handwritten-grading',
+  path: '/handwritten-grading',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PasteLockedAssignmentsRoute = PasteLockedAssignmentsRouteImport.update({
+  id: '/paste-locked-assignments',
+  path: '/paste-locked-assignments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -96,6 +115,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WritingReplayRoute = WritingReplayRouteImport.update({
+  id: '/writing-replay',
+  path: '/writing-replay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAchievementsRoute =
@@ -300,13 +324,17 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/handwritten-grading': typeof HandwrittenGradingRoute
+  '/paste-locked-assignments': typeof PasteLockedAssignmentsRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/writing-replay': typeof WritingReplayRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
@@ -345,13 +373,17 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/handwritten-grading': typeof HandwrittenGradingRoute
+  '/paste-locked-assignments': typeof PasteLockedAssignmentsRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/writing-replay': typeof WritingReplayRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
@@ -392,13 +424,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/handwritten-grading': typeof HandwrittenGradingRoute
+  '/paste-locked-assignments': typeof PasteLockedAssignmentsRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/writing-replay': typeof WritingReplayRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
@@ -439,13 +475,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/auth'
     | '/contact'
+    | '/handwritten-grading'
+    | '/paste-locked-assignments'
     | '/pricing'
     | '/privacy-policy'
     | '/refund-policy'
     | '/reset-password'
     | '/terms'
+    | '/writing-replay'
     | '/achievements'
     | '/admin'
     | '/attendance'
@@ -484,13 +524,17 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/auth'
     | '/contact'
+    | '/handwritten-grading'
+    | '/paste-locked-assignments'
     | '/pricing'
     | '/privacy-policy'
     | '/refund-policy'
     | '/reset-password'
     | '/terms'
+    | '/writing-replay'
     | '/achievements'
     | '/admin'
     | '/attendance'
@@ -530,13 +574,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
     | '/auth'
     | '/contact'
+    | '/handwritten-grading'
+    | '/paste-locked-assignments'
     | '/pricing'
     | '/privacy-policy'
     | '/refund-policy'
     | '/reset-password'
     | '/terms'
+    | '/writing-replay'
     | '/_authenticated/achievements'
     | '/_authenticated/admin'
     | '/_authenticated/attendance'
@@ -577,13 +625,17 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  HandwrittenGradingRoute: typeof HandwrittenGradingRoute
+  PasteLockedAssignmentsRoute: typeof PasteLockedAssignmentsRoute
   PricingRoute: typeof PricingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
+  WritingReplayRoute: typeof WritingReplayRoute
   JoinCodeRoute: typeof JoinCodeRoute
   ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
   ApiFilePreviewSourceFileIdRoute: typeof ApiFilePreviewSourceFileIdRoute
@@ -608,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -620,6 +679,20 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/handwritten-grading': {
+      id: '/handwritten-grading'
+      path: '/handwritten-grading'
+      fullPath: '/handwritten-grading'
+      preLoaderRoute: typeof HandwrittenGradingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paste-locked-assignments': {
+      id: '/paste-locked-assignments'
+      path: '/paste-locked-assignments'
+      fullPath: '/paste-locked-assignments'
+      preLoaderRoute: typeof PasteLockedAssignmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -655,6 +728,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/writing-replay': {
+      id: '/writing-replay'
+      path: '/writing-replay'
+      fullPath: '/writing-replay'
+      preLoaderRoute: typeof WritingReplayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/achievements': {
@@ -993,13 +1073,17 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  HandwrittenGradingRoute: HandwrittenGradingRoute,
+  PasteLockedAssignmentsRoute: PasteLockedAssignmentsRoute,
   PricingRoute: PricingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
+  WritingReplayRoute: WritingReplayRoute,
   JoinCodeRoute: JoinCodeRoute,
   ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
   ApiFilePreviewSourceFileIdRoute: ApiFilePreviewSourceFileIdRoute,

@@ -11,7 +11,11 @@ The plans described here are SPARK (free), CORE (₹499 per 30 days), ORBIT (₹
 ## Pages
 
 - [ONYX](https://workonyx.org/): Product overview, classroom workflow, writing replay and interactive paste-lock demonstration.
+- [Paste-Locked Assignments](https://workonyx.org/paste-locked-assignments): How ONYX blocks copy, paste, right-click and text drag on desktop and mobile.
+- [Writing Replay](https://workonyx.org/writing-replay): Typing time, sudden text jumps, revision playback and optional on-demand AI checks.
+- [Handwritten Grading](https://workonyx.org/handwritten-grading): Camera captures, scans, multi-page PDFs, typed math keyboard and one grading queue.
 - [Pricing](https://workonyx.org/pricing): Current plan prices, features and allowances.
+- [About ONYX](https://workonyx.org/about): Overview of ONYX (Online Network for Yielding Xcellence) and its operator.
 - [Contact](https://workonyx.org/contact): Contact ONYX for support and bespoke institution enquiries.
 
 ## Optional

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  ArrowRight,
   Moon,
   Sun,
 } from "lucide-react";
@@ -28,13 +29,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
+          "Paste-locked assignments, writing replay and handwritten grading for schools and colleges. See how work was made in one place.",
       },
       { property: "og:title", content: "ONYX: Paste-Locked Assignments & Writing Replay for Schools" },
       {
         property: "og:description",
         content:
-          "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
+          "Paste-locked assignments, writing replay and handwritten grading for schools and colleges. See how work was made in one place.",
       },
       { property: "og:url", content: "https://workonyx.org" },
       { property: "og:type", content: "website" },
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/")({
       {
         name: "twitter:description",
         content:
-          "Paste-locked typed answers, writing replay and handwritten uploads for schools and colleges. See how work was made, then grade it all in one place.",
+          "Paste-locked assignments, writing replay and handwritten grading for schools and colleges. See how work was made in one place.",
       },
     ],
     links: [canonicalLink("/")],
@@ -63,10 +64,14 @@ const FEATURES = [
   {
     title: "A paste-locked editor",
     body: "Copy, paste, right-click and text drag are blocked, on phones too. Every attempt is flagged to the teacher.",
+    to: "/paste-locked-assignments" as const,
+    cta: "How paste-locking works",
   },
   {
     title: "Writing replay",
     body: "See how a typed answer came together: time spent typing, sudden jumps in text, and a playback of its revisions.",
+    to: "/writing-replay" as const,
+    cta: "How writing replay works",
   },
   {
     title: "AI check, on demand",
@@ -75,6 +80,8 @@ const FEATURES = [
   {
     title: "Handwritten or typed",
     body: "Capture pages with the camera, drag in scans, or upload multi-page PDFs. Typed answers get an on-screen math keyboard.",
+    to: "/handwritten-grading" as const,
+    cta: "Explore handwritten grading",
   },
   {
     title: "Grading in one place",
@@ -247,7 +254,20 @@ function Landing() {
                 className="grid gap-2 border-b border-border py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10"
               >
                 <dt className="text-xl font-semibold tracking-tight">{f.title}</dt>
-                <dd className="max-w-prose leading-relaxed text-muted-foreground">{f.body}</dd>
+                <dd className="max-w-prose leading-relaxed text-muted-foreground">
+                  {f.body}
+                  {"to" in f && f.to ? (
+                    <div className="mt-2">
+                      <Link
+                        to={f.to}
+                        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                      >
+                        {f.cta}
+                        <ArrowRight className="size-3.5" />
+                      </Link>
+                    </div>
+                  ) : null}
+                </dd>
               </div>
             ))}
           </dl>

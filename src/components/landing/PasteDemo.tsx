@@ -120,7 +120,7 @@ export function PasteDemo() {
           ) : (
             <p className="text-sm text-muted-foreground">
               Typing works as normal. Copy, paste, text drag and right-click are blocked, and every
-              attempt raises a warning that is flagged to the teacher.
+              attempt shows a warning and flags the teacher.
             </p>
           )}
         </div>

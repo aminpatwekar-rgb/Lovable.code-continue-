@@ -458,7 +458,7 @@ function AuthPage() {
             )}
             <p className="mt-1 text-sm text-muted-foreground">
               {mode === "signup"
-                ? "Create your account first. You will confirm your role in the next step."
+                ? "Create your account now, then pick Student or Teacher on the next step."
                 : "Sign in to your classes and assignments."}
             </p>
 

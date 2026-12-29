@@ -17,9 +17,10 @@ function PricingPage() {
     <PublicLayout>
       <div className="mb-10 max-w-2xl">
         <p className="text-sm font-medium text-primary">ONYX plans</p>
-        <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">A plan for every classroom.</h1>
+        <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Plans for every class size</h1>
         <p className="mt-5 text-lg leading-7 text-muted-foreground">
-          Start with SPARK. Add capacity and assessment tools as your teaching grows.
+          Start free on SPARK, then pick a plan based on your class size, student count, storage,
+          and institution needs.
         </p>
       </div>
       <PricingTable />

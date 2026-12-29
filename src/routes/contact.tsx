@@ -20,7 +20,8 @@ function ContactPage() {
         <p className="text-sm font-medium text-primary">ONYX support</p>
         <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Contact ONYX</h1>
         <p className="mt-5 text-lg leading-7 text-muted-foreground">
-          Questions about your account, classroom, payment or institution? Get in touch.
+          For help with your account, a class, a payment, or an institution rollout, contact us by
+          email below.
         </p>
         <div className="mt-10 border-y border-border py-8">
           <h2 className="text-xl font-semibold">Mohammed Amin Akbar Patwekar</h2>
@@ -49,8 +50,8 @@ function ContactPage() {
           <section>
             <h2 className="text-lg font-semibold">APEX &amp; institutions</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Tell us your institution’s needs, expected class capacity and the scope of your
-              rollout so we can discuss a bespoke proposal.
+              Tell us how many classes and students you expect to run and what you need set up, and
+              we’ll put together a custom proposal.
             </p>
             <Button asChild variant="outline" className="mt-5">
               <a href="mailto:workonyx.support@gmail.com?subject=ONYX%20APEX%20Enquiry">

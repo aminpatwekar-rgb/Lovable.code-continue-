@@ -56,8 +56,8 @@ export function PricingTable() {
         <div>
           <h3 className="text-xl font-semibold">APEX · Bespoke</h3>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            An institution-wide proposal with tailored capacity, onboarding, branding and
-            integrations. Scope and pricing are agreed individually.
+            Custom capacity, onboarding, branding, and integrations for a whole school or college.
+            Scope and pricing are agreed directly.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -68,8 +68,8 @@ export function PricingTable() {
       </div>
       <p className="mt-5 text-sm leading-6 text-muted-foreground">
         Unlimited assignments and manual quizzes on every tier. Paid plans are purchased after
-        sign-in through Razorpay; each verified purchase provides 30 days of access, not automatic
-        recurring billing.{" "}
+        sign-in through Razorpay; each verified purchase gives you 30 days of access, with no
+        automatic renewal.{" "}
         <Link to="/refund-policy" className="text-primary underline underline-offset-4">
           Cancellation &amp; refund information
         </Link>

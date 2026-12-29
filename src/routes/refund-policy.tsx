@@ -15,7 +15,7 @@ function RefundPage() {
   return (
     <PolicyPage
       title="Cancellation & Refunds"
-      intro="ONYX paid plans use prepaid 30-day purchases, not automatic recurring billing. Contact the operator for help with payment or refund requests."
+      intro="ONYX paid plans use prepaid 30-day purchases, not automatic recurring billing. Contact the operator for help with payments or refunds."
     >
       <PolicySection title="1. Stopping renewal">
         <p>

@@ -84,7 +84,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-5">
           <Link to="/" aria-label="ONYX home">
-            <OnyxMark className="h-7 w-auto" />
+            <OnyxMark className="size-10" />
           </Link>
           <nav aria-label="Public navigation" className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">

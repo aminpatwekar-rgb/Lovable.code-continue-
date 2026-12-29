@@ -13,7 +13,6 @@ import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { SPRING_PRESS, getPressProps } from "@/lib/motionPresets";
-import onyxMark from "@/assets/onyx-mark.png.asset.json";
 import {
   clearPendingJoinCode,
   joinWithCode,
@@ -287,7 +286,7 @@ function AuthPage() {
       >
         <Link to="/" className="mb-6 flex items-center gap-2">
           <img
-            src={onyxMark.url}
+            src="/onyx-logo.png"
             width={32}
             height={32}
             decoding="async"

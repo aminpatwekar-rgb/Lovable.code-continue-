@@ -1,6 +1,7 @@
 import { RevisionRecorder, TypingMeter, saveTypingStats, JUMP_LIMIT } from "@/lib/writing-insights";
 import { emailSubmissionReceived } from "@/lib/notify-email.functions";
 import { submissionFileLink } from "@/lib/submission-file-links";
+import { compressImage, MAX_RAW_BYTES } from "@/lib/image-compression";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -590,7 +591,11 @@ function StudentSubmission({
     userId,
   ]);
 
-  async function uploadFile(file: File, kind: "page" | "inline_image", order: number) {
+  async function uploadFile(original: File, kind: "page" | "inline_image", order: number) {
+    if (original.size > MAX_RAW_BYTES) {
+      throw new Error(`${original.name} is too large to process (over 100 MB).`);
+    }
+    const file = await compressImage(original);
     if (file.size > 50 * 1024 * 1024) {
       throw new Error(`${file.name} is larger than the 50 MB per-file limit.`);
     }
@@ -673,11 +678,6 @@ function StudentSubmission({
           failures.push(`${file.name}: unsupported file type`);
           continue;
         }
-        if (file.size > 50 * 1024 * 1024) {
-          failures.push(`${file.name}: larger than the 50 MB per-file limit`);
-          continue;
-        }
-
         try {
           const result = await uploadFile(file, "page", order);
           const page: Page = {

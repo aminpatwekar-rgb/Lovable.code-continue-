@@ -1,5 +1,10 @@
 # Roadmap
 
+## Selected December 29 email and onboarding findings
+- [x] Verify existing-account email ownership before email-matched roster role or institution changes, including invitation-error recovery
+- [x] Run focused regression checks (19 tests passed; compilation passed)
+- [ ] Preserve intentional Teacher/Student self-selection; await approval to dismiss that finding rather than restrict onboarding
+
 ## Eight selected suspension and grading findings
 - [x] Block suspended callers from the three selected roster and ownership actions
 - [x] Protect announcement, attachment and quiz reads against suspended sessions

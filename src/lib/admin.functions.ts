@@ -145,6 +145,12 @@ export const bulkOnboardUsers = createServerFn({ method: "POST" })
         continue;
       }
 
+      const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(profile.id);
+      if (accountError || !hasVerifiedInvitationEmail(account?.user, row.email)) {
+        skippedRows.push({ line: row.line, reason: "This account must verify ownership of its email before roster onboarding." });
+        continue;
+      }
+
       const { error: affiliationError } = await supabaseAdmin
         .from("profiles")
         .update({ institution: row.institution })
@@ -314,8 +320,15 @@ export const assignInstitutionMembers = createServerFn({ method: "POST" })
       if (error) throw new Error("Could not look up CSV email addresses.");
       const foundEmails = new Set<string>();
       for (const profile of found ?? []) {
+        const email = String(profile.email ?? "").trim().toLowerCase();
+        foundEmails.add(email);
+        const { data: account, error: accountError } = await admin.auth.admin.getUserById(profile.id);
+        if (accountError || !hasVerifiedInvitationEmail(account?.user, email)) {
+          profilesById.delete(profile.id);
+          skippedRows.push({ email, reason: "This account must verify ownership of its email before roster onboarding." });
+          continue;
+        }
         profilesById.set(profile.id, profile);
-        foundEmails.add(String(profile.email ?? "").trim().toLowerCase());
       }
       for (const email of data.emails) if (!foundEmails.has(email)) {
         skippedRows.push({ email, reason: "No ONYX account exists for this email. The account must register first." });
@@ -633,6 +646,11 @@ export const bulkCreateInstitutionStudents = createServerFn({ method: "POST" })
       profile: any,
       invitePreviouslyFailed = false,
     ): Promise<void> => {
+      const { data: account, error: accountError } = await admin.auth.admin.getUserById(profile.id);
+      if (accountError || !hasVerifiedInvitationEmail(account?.user, row.email)) {
+        outcomes.push({ line: row.line, email: row.email, status: "skipped", message: "This account must verify ownership of its email before roster onboarding. No role or institution changes were made." });
+        return;
+      }
       const userRoles = rolesByUser.get(profile.id) ?? [];
       const roleChanged = !userRoles.includes(row.role);
       const currentInstitution = String(profile.institution ?? "").trim();
@@ -732,38 +750,7 @@ export const bulkCreateInstitutionStudents = createServerFn({ method: "POST" })
           .select("id, full_name, email, institution, is_active, role_confirmed_at")
           .eq("email", row.email)
           .maybeSingle();
-        if (partialProfile && partialProfile.role_confirmed_at == null) {
-          // A just-created invitation may leave a profile behind when mail delivery
-          // fails. Complete its server-assigned role, but clearly report that the
-          // recipient still needs a valid invitation link to authenticate.
-          const { error: clearPartialRolesError } = await admin.from("user_roles").delete().eq("user_id", partialProfile.id);
-          const { error: partialRoleError } = clearPartialRolesError
-            ? { error: clearPartialRolesError }
-            : await admin.from("user_roles").insert({ user_id: partialProfile.id, role: row.role });
-          const { error: partialProfileError } = await admin.from("profiles").update({
-            full_name: row.fullName,
-            email: row.email,
-            institution: institution.name,
-            role: row.role,
-            role_confirmed_at: now,
-          }).eq("id", partialProfile.id);
-          if (partialRoleError || partialProfileError) {
-            outcomes.push({
-              line: row.line,
-              email: row.email,
-              status: "setup_failed",
-              message: "A pending account exists, but its role or institution setup could not be completed. Role error: " +
-                (partialRoleError?.message || "none") + "; profile error: " + (partialProfileError?.message || "none"),
-            });
-          } else {
-            outcomes.push({
-              line: row.line,
-              email: row.email,
-              status: "invite_failed",
-              message: "The pending account was created and correctly assigned, but the invitation email failed. Check SMTP and resend the invitation before the student/staff member signs in.",
-            });
-          }
-        } else if (partialProfile) {
+        if (partialProfile) {
           if (!rolesByUser.has(partialProfile.id)) {
             const { data: partialRoles } = await admin
               .from("user_roles").select("user_id, role").eq("user_id", partialProfile.id);

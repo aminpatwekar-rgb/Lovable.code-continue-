@@ -2089,3 +2089,13 @@ html[data-intro="playing"] .lp-scrub-fill {
     animation: none;
   }
 }
+
+/* Homepage: flat surfaces, one ink colour, no ambient effects */
+.landing .lp-band { background: oklch(0.27 0.06 256); border-radius: var(--radius); text-align: left; }
+.landing .lp-band::before, .landing .lp-band::after { display: none; }
+.landing .lp-band :is(h2, p) { margin-left: 0; }
+.landing .lp-float { animation: none; }
+.landing .glass { background: var(--card); backdrop-filter: none; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.landing { background-image: none; --lp-g1: var(--primary); --lp-g2: var(--primary); --lp-g3: var(--primary); --lp-g4: var(--primary); }
+.dark .landing { --lp-g1: var(--primary); --lp-g2: var(--primary); --lp-g3: var(--primary); --lp-g4: var(--primary); }
+.landing .lp-paper { background-image: none; border-radius: var(--radius); }

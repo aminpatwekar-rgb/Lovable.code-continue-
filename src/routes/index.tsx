@@ -1,15 +1,7 @@
 import type { CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Activity,
-  ArrowRight,
-  Building2,
-  Camera,
-  CheckCircle2,
   Moon,
-  PenLine,
-  ScanSearch,
-  ShieldCheck,
   Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +16,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { canonicalLink, faqLd, jsonLd, ORGANIZATION_LD, SOFTWARE_LD, WEBSITE_LD } from "@/lib/seo";
-import { AuroraBackdrop, HeroPreview, Reveal, SpotlightCard } from "@/components/landing/LandingFx";
+import { HeroPreview, Reveal } from "@/components/landing/LandingFx";
 import { PricingTable } from "@/components/public/PricingTable";
 import { PublicFooter } from "@/components/public/PublicLayout";
 import { WorkflowPreviews } from "@/components/landing/WorkflowPreviews";
@@ -69,38 +61,26 @@ export const Route = createFileRoute("/")({
 
 const FEATURES = [
   {
-    icon: ShieldCheck,
-    hue: "oklch(0.62 0.21 300)",
     title: "A paste-locked editor",
     body: "Copy, paste, right-click and text drag are blocked, on phones too. Every attempt is flagged to the teacher.",
   },
   {
-    icon: Activity,
-    hue: "oklch(0.64 0.21 345)",
     title: "Writing replay",
     body: "See how a typed answer came together: time spent typing, sudden jumps in text, and a playback of its revisions.",
   },
   {
-    icon: ScanSearch,
-    hue: "oklch(0.62 0.19 250)",
     title: "AI check, on demand",
     body: "Pick the submissions you're unsure about and run an AI check. It never runs on its own. Available on ORBIT and above.",
   },
   {
-    icon: Camera,
-    hue: "oklch(0.66 0.17 215)",
     title: "Handwritten or typed",
     body: "Capture pages with the camera, drag in scans, or upload multi-page PDFs. Typed answers get an on-screen math keyboard.",
   },
   {
-    icon: PenLine,
-    hue: "oklch(0.62 0.21 300)",
     title: "Grading in one place",
     body: "Zoom, annotate, comment and award marks. Fix any quiz answer after the fact. Rubric grading on ORBIT and above.",
   },
   {
-    icon: Building2,
-    hue: "oklch(0.64 0.21 345)",
     title: "Built for institutions",
     body: "Separate join links for teachers and students, then departments and classes. Institution plans start at ORBIT.",
   },
@@ -137,9 +117,8 @@ function Landing() {
   return (
     <div className="landing relative isolate min-h-screen overflow-x-clip">
       <OnyxIntro />
-      <AuroraBackdrop />
-
-      <header className="glass lp-drop sticky top-0 z-40 mx-auto flex max-w-6xl items-center justify-between rounded-b-2xl px-5 py-3">
+      <div className="sticky top-0 z-40 border-b border-border bg-background">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
         <div className="flex items-center">
           <OnyxMark className="h-7 w-auto" />
         </div>
@@ -169,35 +148,20 @@ function Landing() {
           </Button>
         </div>
       </header>
+      </div>
 
       <main className="mx-auto max-w-6xl px-5">
         <section className="grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           <div className="max-w-3xl">
             <div className="lp-rise" style={{ "--rd": 0 } as CSSProperties}>
-              <span className="lp-chip inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
-                <CheckCircle2 className="size-3.5 text-success" /> Stop policing. Start teaching.
-              </span>
+              <p className="text-base font-medium text-primary">Stop policing. Start teaching.</p>
             </div>
 
             <h1
-              className="lp-rise mt-6 text-4xl leading-[1.1] sm:text-5xl"
+              className="lp-rise mt-4 text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.5rem]"
               style={{ "--rd": 1 } as CSSProperties}
             >
-              Assignment software for schools, colleges and
-              <br />
-              <span className="relative inline-block">
-                <span className="text-display lp-aurora-text">coaching centres.</span>
-                <svg className="lp-scribble" viewBox="0 0 200 14" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="lp-scribble-grad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0" style={{ stopColor: "var(--lp-g1)" }} />
-                      <stop offset="0.5" style={{ stopColor: "var(--lp-g2)" }} />
-                      <stop offset="1" style={{ stopColor: "var(--lp-g4)" }} />
-                    </linearGradient>
-                  </defs>
-                  <path d="M3 9 C 28 3, 52 13, 82 7 S 140 2, 197 8" pathLength={1} />
-                </svg>
-              </span>
+              Assignment software for schools, colleges and coaching centres.
             </h1>
 
             <p
@@ -212,21 +176,18 @@ function Landing() {
               className="lp-rise mt-8 flex flex-wrap items-center gap-3"
               style={{ "--rd": 3 } as CSSProperties}
             >
-              <span className="lp-beam">
-                <Button asChild size="lg" className="rounded-[calc(var(--radius)-2px)]">
+              <Button asChild size="lg">
                   <Link to="/auth">
-                    Start free <ArrowRight className="ml-1 size-4" />
+                    Start free
                   </Link>
                 </Button>
-              </span>
-              <Button asChild size="lg" variant="outline" className="bg-card/60 backdrop-blur">
+              <Button asChild size="lg" variant="outline">
                 <a href="#demo">Try the paste lock</a>
               </Button>
               <Button
                 asChild
                 size="lg"
-                variant="ghost"
-                className="border border-blue-300/70 bg-gradient-to-r from-blue-100/80 to-violet-100/80 font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-transparent hover:from-blue-600 hover:to-violet-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                variant="link"
               >
                 <Link to="/auth" search={{ mode: "signin" }}>
                   Sign in
@@ -239,8 +200,7 @@ function Landing() {
               style={{ "--rd": 4 } as CSSProperties}
             >
               {PILLS.map((p) => (
-                <li key={p} className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-success" /> {p}
+                <li key={p} className="inline-flex items-center gap-1.5"> {p}
                 </li>
               ))}
             </ul>
@@ -251,9 +211,9 @@ function Landing() {
 
         <section id="demo" className="scroll-mt-24 pb-24">
           <Reveal>
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="max-w-2xl">
               <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-                Go on — <span className="text-display lp-aurora-text">try to paste.</span>
+                Go on, try to paste.
               </h2>
               <p className="mt-3 text-muted-foreground">
                 This is the editor students write in. See what happens when they try to bring in
@@ -268,7 +228,7 @@ function Landing() {
 
         <section id="features" className="scroll-mt-24 pb-20" aria-labelledby="features-heading">
           <Reveal>
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="max-w-2xl">
               <h2
                 id="features-heading"
                 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
@@ -280,19 +240,17 @@ function Landing() {
               </p>
             </div>
           </Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={i % 3}>
-                <SpotlightCard hue={f.hue} className="h-full p-6">
-                  <span className="lp-icon">
-                    <f.icon className="size-5" />
-                  </span>
-                  <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-                </SpotlightCard>
-              </Reveal>
+          <dl className="mt-10 border-t border-foreground/80">
+            {FEATURES.map((f) => (
+              <div
+                key={f.title}
+                className="grid gap-2 border-b border-border py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10"
+              >
+                <dt className="text-xl font-semibold tracking-tight">{f.title}</dt>
+                <dd className="max-w-prose leading-relaxed text-muted-foreground">{f.body}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </section>
 
         <WorkflowPreviews />
@@ -317,7 +275,7 @@ function Landing() {
         >
           <h2
             id="faq-heading"
-            className="text-center text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
+            className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
           >
             Frequently asked questions
           </h2>
@@ -346,7 +304,7 @@ function Landing() {
             </p>
             <Button asChild size="lg" className="mt-7 bg-white text-neutral-900 hover:bg-white/90">
               <Link to="/auth">
-                Start free <ArrowRight className="ml-1 size-4" />
+                Start free
               </Link>
             </Button>
           </section>

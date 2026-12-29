@@ -124,6 +124,15 @@ function AboutPage() {
             <Link to="/terms" className="font-medium text-primary hover:underline">
               Terms of Service
             </Link>
+            . You can also watch product walkthroughs on our official{" "}
+            <a
+              href="https://www.youtube.com/@WorkONYX"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              YouTube channel (@WorkONYX)
+            </a>
             .
           </p>
         </section>

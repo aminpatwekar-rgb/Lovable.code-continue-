@@ -15,6 +15,10 @@ export function jsonLd(data: Record<string, unknown>) {
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@WorkONYX";
+export const PROMO_VIDEO_ID = "frZuSxAdkQ8";
+export const PROMO_VIDEO_URL = `https://www.youtube.com/watch?v=${PROMO_VIDEO_ID}`;
+export const PROMO_VIDEO_EMBED_URL = `https://www.youtube.com/embed/${PROMO_VIDEO_ID}`;
 
 export const ORGANIZATION_LD = {
   "@context": "https://schema.org",
@@ -25,6 +29,7 @@ export const ORGANIZATION_LD = {
   logo: `${SITE_URL}/icon-512.png`,
   email: "workonyx.support@gmail.com",
   slogan: SITE_TAGLINE,
+  sameAs: [YOUTUBE_CHANNEL_URL],
   contactPoint: [
     {
       "@type": "ContactPoint",
@@ -33,6 +38,20 @@ export const ORGANIZATION_LD = {
       url: `${SITE_URL}/contact`,
     },
   ],
+};
+
+export const PROMO_VIDEO_LD = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: "AI Detectors Fail. Block Copy-Paste Instead. | ONYX",
+  description:
+    "ONYX helps schools, colleges, and coaching centres block copy-paste, see how typed answers were actually written, and grade handwritten and typed work in one place.",
+  thumbnailUrl: [`https://i.ytimg.com/vi/${PROMO_VIDEO_ID}/maxresdefault.jpg`],
+  uploadDate: "2026-12-29T07:29:36-08:00",
+  duration: "PT1M1S",
+  contentUrl: PROMO_VIDEO_URL,
+  embedUrl: PROMO_VIDEO_EMBED_URL,
+  publisher: { "@id": ORGANIZATION_ID },
 };
 
 export const WEBSITE_LD = {

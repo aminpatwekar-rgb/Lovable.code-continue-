@@ -55,6 +55,14 @@ export function PublicFooter() {
           <Link to="/contact" className="hover:text-foreground">
             Contact
           </Link>
+          <a
+            href="https://www.youtube.com/@WorkONYX"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            YouTube
+          </a>
           <Link to="/privacy-policy" className="hover:text-foreground">
             Privacy Policy
           </Link>

@@ -16,7 +16,16 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { canonicalLink, faqLd, jsonLd, ORGANIZATION_LD, SOFTWARE_LD, WEBSITE_LD } from "@/lib/seo";
+import {
+  canonicalLink,
+  faqLd,
+  jsonLd,
+  ORGANIZATION_LD,
+  PROMO_VIDEO_EMBED_URL,
+  PROMO_VIDEO_LD,
+  SOFTWARE_LD,
+  WEBSITE_LD,
+} from "@/lib/seo";
 import { HeroPreview, Reveal } from "@/components/landing/LandingFx";
 import { PricingTable } from "@/components/public/PricingTable";
 import { PublicFooter } from "@/components/public/PublicLayout";
@@ -54,6 +63,7 @@ export const Route = createFileRoute("/")({
       jsonLd(ORGANIZATION_LD),
       jsonLd(WEBSITE_LD),
       jsonLd(SOFTWARE_LD),
+      jsonLd(PROMO_VIDEO_LD),
       jsonLd(faqLd(FAQS)),
     ],
   }),
@@ -274,6 +284,34 @@ function Landing() {
         </section>
 
         <WorkflowPreviews />
+
+        <section id="video" className="scroll-mt-24 pb-20" aria-labelledby="video-heading">
+          <Reveal>
+            <div className="max-w-2xl">
+              <h2
+                id="video-heading"
+                className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
+              >
+                Watch ONYX in 60 seconds
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                See how paste-locked assignments, typing playback, and grading work together in a
+                real classroom workflow.
+              </p>
+            </div>
+            <div className="mt-8 aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted">
+              <iframe
+                src={PROMO_VIDEO_EMBED_URL}
+                title="AI Detectors Fail. Block Copy-Paste Instead. | ONYX"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+          </Reveal>
+        </section>
 
         <section id="pricing" className="scroll-mt-24 pb-20" aria-labelledby="pricing-heading">
           <div className="mb-8 max-w-2xl">

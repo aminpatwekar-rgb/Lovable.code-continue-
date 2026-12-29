@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import onyxMark from "@/assets/onyx-mark.png.asset.json";
 
 export function Wordmark({
   size = "md",
@@ -14,7 +13,7 @@ export function Wordmark({
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <img
-        src={onyxMark.url}
+        src="/onyx-logo.png"
         width={44}
         height={44}
         decoding="async"

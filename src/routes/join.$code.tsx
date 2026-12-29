@@ -20,7 +20,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BookOpen } from "lucide-react";
-import onyxMark from "@/assets/onyx-mark.png.asset.json";
 
 export const Route = createFileRoute("/join/$code")({
   head: () => ({
@@ -145,7 +144,7 @@ function JoinPage() {
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="panel w-full max-w-md space-y-5 p-7">
         <Link to="/" className="flex items-center gap-2">
-          <img src={onyxMark.url} width={32} height={32} alt="" aria-hidden="true" className="size-8 rounded-full object-cover" />
+          <img src="/onyx-logo.png" width={32} height={32} alt="" aria-hidden="true" className="size-8 rounded-full object-cover" />
           <span className="font-semibold tracking-tight">ONYX</span>
         </Link>
 

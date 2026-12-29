@@ -76,7 +76,7 @@ function PrivacyPolicyPage() {
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Link to="/" aria-label="ONYX home" className="flex items-center gap-2">
-            <OnyxMark className="h-7 w-auto" />
+            <OnyxMark className="size-10" />
           </Link>
           <div className="flex items-center gap-3">
             <Link

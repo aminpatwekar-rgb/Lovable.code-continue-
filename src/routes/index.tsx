@@ -120,7 +120,7 @@ function Landing() {
       <div className="sticky top-0 z-40 border-b border-border bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
         <div className="flex items-center">
-          <OnyxMark className="h-7 w-auto" />
+          <OnyxMark className="size-10" />
         </div>
         <nav aria-label="Explore ONYX" className="hidden items-center gap-1 md:flex">
           <Button asChild variant="ghost" size="sm">

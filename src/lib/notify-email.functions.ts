@@ -128,7 +128,7 @@ export const emailGradesReleased = createServerFn({ method: "POST" })
       const p = people.get(s.student_id);
       // Keyed per submission, so releasing again never re-sends the same grade email.
       const ok = await safeSend("grade-released", p?.email, {
-        name: p?.full_name, title: assignmentEmailText(a.title), className: assignmentEmailText(a.classes?.name),
+        name: p?.full_name,
         marks: s.marks_awarded, maxMarks: a.max_marks, assignmentId: a.id,
       }, `grade-released-${s.id}`);
       if (ok) sent++;

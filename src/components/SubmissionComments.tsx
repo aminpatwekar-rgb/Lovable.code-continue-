@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchProfileSummaries } from "@/lib/profile-summaries";
 import { useAuth } from "@/lib/auth";
 import { formatDue } from "@/lib/assignments";
 import { Button } from "@/components/ui/button";
@@ -28,11 +29,12 @@ export function SubmissionComments({ submissionId }: { submissionId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("comments")
-        .select("id, body, created_at, author_id, profiles!comments_author_profile_fkey(full_name)")
+        .select("id, body, created_at, author_id")
         .eq("submission_id", submissionId)
         .order("created_at", { ascending: true });
       if (error) throw error;
-      return (data ?? []) as unknown as CommentRow[];
+      const names = new Map((await fetchProfileSummaries((data ?? []).map((p) => p.author_id))).map((p) => [p.id, p.full_name]));
+      return (data ?? []).map((p) => ({ ...p, profiles: { full_name: names.get(p.author_id) ?? "User" } })) as CommentRow[];
     },
   });
 

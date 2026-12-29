@@ -17,11 +17,11 @@ const AssignmentPosted = (p: D) => (
 
 const GradeReleased = (p: D) => (
   <OnyxNotice
-    preview={`Your grade for ${p.title ?? 'an assignment'} is ready`}
+    preview="Your grade is ready in ONYX"
     heading="Your grade is ready"
     lines={[
       `Hi ${p.name || 'there'},`,
-      `Your teacher released your grade for "${p.title ?? 'an assignment'}"${p.className ? ` in ${p.className}` : ''}.`,
+      'Your teacher released a grade. Open ONYX to view the assignment and feedback.',
       p.marks != null ? `Score: ${p.marks}${p.maxMarks != null ? ` / ${p.maxMarks}` : ''}` : 'Open ONYX to see your score and feedback.',
     ]}
     ctaLabel="View feedback"
@@ -65,7 +65,7 @@ export const assignmentPosted = {
 
 export const gradeReleased = {
   component: GradeReleased, displayName: 'Grade released',
-  subject: (d: D) => `Your grade for ${d.title ?? 'an assignment'} is ready`,
+  subject: 'Your grade is ready in ONYX',
   previewData: { name: 'Riya', title: 'Lab report 3', className: 'Physics 11A', marks: 18, maxMarks: 20, assignmentId: 'x' },
 } satisfies TemplateEntry
 

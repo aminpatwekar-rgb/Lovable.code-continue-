@@ -2433,6 +2433,13 @@ export type Database = {
           id: string
         }[]
       }
+      get_profile_summaries: {
+        Args: { _ids: string[] }
+        Returns: {
+          full_name: string
+          id: string
+        }[]
+      }
       get_progress_report: {
         Args: { _class_id?: string; _student_id: string }
         Returns: Json
@@ -2589,12 +2596,20 @@ export type Database = {
         Args: { _submission_id: string; _user_id: string }
         Returns: boolean
       }
+      selected_can_read_private_profile: {
+        Args: { _id: string }
+        Returns: boolean
+      }
       selected_class_read_feature: {
         Args: { _class_id: string; _key: string }
         Returns: boolean
       }
       selected_rubric_read_feature: {
         Args: { _rubric_id: string }
+        Returns: boolean
+      }
+      selected_submission_object_writable: {
+        Args: { _name: string }
         Returns: boolean
       }
       set_institution_plan: {

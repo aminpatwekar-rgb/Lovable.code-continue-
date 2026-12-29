@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { Send, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchProfileSummaries } from "@/lib/profile-summaries";
 import { useAuth } from "@/lib/auth";
 import { SPRING_PRESS, getPressProps } from "@/lib/motionPresets";
 import { Button } from "@/components/ui/button";
@@ -41,12 +42,13 @@ export function ClassDiscussion({
       const { data, error } = await supabase
         .from("class_discussions")
         .select(
-          "id, body, author_id, parent_id, created_at, profiles!class_discussions_author_profile_fkey(full_name)",
+          "id, body, author_id, parent_id, created_at",
         )
         .eq("class_id", classId)
         .order("created_at", { ascending: true });
       if (error) throw error;
-      return (data ?? []) as unknown as Post[];
+      const names = new Map((await fetchProfileSummaries((data ?? []).map((p) => p.author_id))).map((p) => [p.id, p.full_name]));
+      return (data ?? []).map((p) => ({ ...p, profiles: { full_name: names.get(p.author_id) ?? "Member" } })) as Post[];
     },
   });
 

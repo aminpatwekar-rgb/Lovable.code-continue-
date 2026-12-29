@@ -1,9 +1,15 @@
 # Roadmap
 
+## Selected December 29 class, submission and profile findings
+- [x] Bind quiz incidents, calendar events, attendance and submission files to their actual class or owner
+- [x] Protect locked submission files, suspended-account edits, private profile fields and authoritative timestamps
+- [x] Keep classmate names available through a name-only lookup; shorten submission links and remove teacher-written text from grade emails
+- [x] Complete regression checks (39 tests, compilation, focused helper lint, signed-in leaderboard and unsigned file-request checks passed) and update only selected findings
+
 ## Selected December 29 email and onboarding findings
 - [x] Verify existing-account email ownership before email-matched roster role or institution changes, including invitation-error recovery
 - [x] Run focused regression checks (19 tests passed; compilation passed)
-- [ ] Preserve intentional Teacher/Student self-selection; await approval to dismiss that finding rather than restrict onboarding
+- [x] Preserve intentional Teacher/Student self-selection; dismissal approved
 
 ## Eight selected suspension and grading findings
 - [x] Block suspended callers from the three selected roster and ownership actions

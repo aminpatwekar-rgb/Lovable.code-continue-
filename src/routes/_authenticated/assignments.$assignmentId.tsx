@@ -1,5 +1,6 @@
 import { RevisionRecorder, TypingMeter, saveTypingStats, JUMP_LIMIT } from "@/lib/writing-insights";
 import { emailSubmissionReceived } from "@/lib/notify-email.functions";
+import { submissionFileLink } from "@/lib/submission-file-links";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -377,10 +378,7 @@ function StudentSubmission({
       if (filesError) throw filesError;
       const signed = await Promise.all(
         (files ?? []).map(async (f) => {
-          const { data } = await supabase.storage
-            .from("submissions")
-            .createSignedUrl(f.storage_path, 3600);
-          return { ...f, url: data?.signedUrl ?? "" };
+          return { ...f, url: await submissionFileLink(f.storage_path) };
         }),
       );
       return { sub, files: signed };
@@ -630,11 +628,11 @@ function StudentSubmission({
       }
       throw rowErr;
     }
-    const { data: signed } = await supabase.storage.from("submissions").createSignedUrl(path, 3600);
+    const url = await submissionFileLink(path);
     return {
       id: row.id,
       path,
-      url: signed?.signedUrl ?? "",
+      url,
       file_name: file.name,
       mime_type: file.type,
     };

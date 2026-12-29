@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2, Megaphone, Paperclip, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchProfileSummaries } from "@/lib/profile-summaries";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,19 +54,20 @@ export function useAnnouncements(classId?: string) {
       let q = supabase
         .from("announcements")
         .select(
-          "id, title, body, audience, class_id, author_id, created_at, profiles!announcements_author_profile_fkey(full_name), announcement_attachments(id, storage_path, file_name, mime_type, size_bytes)",
+          "id, title, body, audience, class_id, author_id, created_at, announcement_attachments(id, storage_path, file_name, mime_type, size_bytes)",
         )
         .order("created_at", { ascending: false })
         .limit(50);
       q = classId ? q.eq("class_id", classId) : q.is("class_id", null);
       const { data, error } = await q;
       if (error) throw error;
+      const names = new Map((await fetchProfileSummaries((data ?? []).map((p) => p.author_id))).map((p) => [p.id, p.full_name]));
       return (data ?? []).map((announcement) => {
         const attachments = (announcement.announcement_attachments ?? []).map((attachment) => ({
           ...attachment,
           downloadUrl: "",
         }));
-        return { ...announcement, announcement_attachments: attachments } as unknown as AnnouncementRow;
+        return { ...announcement, profiles: { full_name: names.get(announcement.author_id) ?? "Staff" }, announcement_attachments: attachments } as unknown as AnnouncementRow;
       });
     },
   });

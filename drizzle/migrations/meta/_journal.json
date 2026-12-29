@@ -295,6 +295,20 @@
       "when": 1797984000000,
       "tag": "0041_server_submission_timing",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798526170348,
+      "tag": "0042_selected_integrity_and_private_profile_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798526439731,
+      "tag": "0043_selected_policy_identity_initplans",
+      "breakpoints": true
     }
   ]
 }

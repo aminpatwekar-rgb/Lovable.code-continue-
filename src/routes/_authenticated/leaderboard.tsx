@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crown, Medal, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchProfileSummaries } from "@/lib/profile-summaries";
 import { useAuth } from "@/lib/auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +50,7 @@ function Page() {
 
       const ids = [...new Set((points ?? []).map((p) => p.student_id))];
       const profiles = ids.length
-        ? (await supabase.from("profiles").select("id, full_name").in("id", ids)).data
+        ? await fetchProfileSummaries(ids)
         : [];
 
       return {

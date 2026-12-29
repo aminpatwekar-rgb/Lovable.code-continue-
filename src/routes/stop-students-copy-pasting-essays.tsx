@@ -31,11 +31,24 @@ export const Route = createFileRoute("/stop-students-copy-pasting-essays")({
     scripts: [
       jsonLd({
         "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${SITE_URL}${PAGE_PATH}#webpage`,
+        name: PAGE_TITLE,
+        description: PAGE_DESCRIPTION,
+        url: `${SITE_URL}${PAGE_PATH}`,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORGANIZATION_ID },
+      }),
+      jsonLd({
+        "@context": "https://schema.org",
         "@type": "Article",
         "@id": `${SITE_URL}${PAGE_PATH}#article`,
-        headline: "How to stop students from copy-pasting essays and homework",
+        headline: "How to stop students from copy-pasting essays and typed assignments",
         description: PAGE_DESCRIPTION,
-        mainEntityOfPage: `${SITE_URL}${PAGE_PATH}`,
+        image: `${SITE_URL}/icon-512.png`,
+        datePublished: "2026-12-29",
+        dateModified: "2026-12-29",
+        mainEntityOfPage: { "@id": `${SITE_URL}${PAGE_PATH}#webpage` },
         author: { "@id": ORGANIZATION_ID },
         publisher: { "@id": ORGANIZATION_ID },
         isPartOf: { "@id": WEBSITE_ID },
@@ -60,6 +73,9 @@ function StopCopyPastingPage() {
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
           How to stop students from copy-pasting essays and typed assignments
         </h1>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Published <time dateTime="2026-12-29">29 December 2026</time>
+        </p>
         <p className="mt-5 text-lg leading-7 text-muted-foreground">
           Whether students copy from a website, a friend's document, or an AI chatbot, the fastest
           shortcut is still Ctrl+V. Preventing copy-pasting starts with changing where students

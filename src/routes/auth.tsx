@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { canonicalLink } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
@@ -46,7 +45,6 @@ export const Route = createFileRoute("/auth")({
       { property: "og:url", content: "https://workonyx.org/auth" },
       { name: "robots", content: "noindex, follow" },
     ],
-    links: [canonicalLink("/auth")],
   }),
   component: AuthPage,
 });

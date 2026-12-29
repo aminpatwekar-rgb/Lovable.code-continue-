@@ -310,6 +310,21 @@ function Landing() {
                 className="h-full w-full border-0"
               />
             </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">
+                AI Detectors Fail. Block Copy-Paste Instead. | ONYX
+              </span>{" "}
+              — captions and full overview available on{" "}
+              <a
+                href="https://www.youtube.com/watch?v=frZuSxAdkQ8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                YouTube (@WorkONYX)
+              </a>
+              .
+            </p>
           </Reveal>
         </section>
 

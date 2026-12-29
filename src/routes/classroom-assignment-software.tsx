@@ -115,17 +115,21 @@ function ClassroomAssignmentSoftwarePage() {
           <h2 className="text-2xl font-semibold tracking-tight">Explore features and guides</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {GUIDES.map((g) => (
-              <Link
+              <div
                 key={g.to}
-                to={g.to}
                 className="group rounded-xl border border-border p-5 transition-colors hover:border-foreground/40"
               >
-                <h3 className="flex items-center justify-between text-base font-semibold text-foreground">
-                  {g.title}
-                  <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                <h3 className="text-base font-semibold text-foreground">
+                  <Link
+                    to={g.to}
+                    className="flex items-center justify-between hover:text-primary"
+                  >
+                    <span>{g.title}</span>
+                    <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                  </Link>
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{g.desc}</p>
-              </Link>
+              </div>
             ))}
           </div>
         </section>

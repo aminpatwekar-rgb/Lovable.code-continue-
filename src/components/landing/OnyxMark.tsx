@@ -14,5 +14,13 @@ export function Strokes({ extra = 0 }: { extra?: number }) {
 
 /** Circular ONYX logo for the public page headers. */
 export function OnyxMark({ className }: { className?: string }) {
-  return <img src="/onyx-logo.png" width={40} height={40} alt="ONYX" className={className} />;
+  return (
+    <img
+      src="/onyx-logo.png"
+      width={40}
+      height={40}
+      alt="ONYX — Online Network for Yielding Xcellence logo"
+      className={className}
+    />
+  );
 }

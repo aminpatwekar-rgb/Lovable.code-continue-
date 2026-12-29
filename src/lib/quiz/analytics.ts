@@ -187,7 +187,8 @@ export async function fetchQuizAnalytics(quizId: string, client: typeof supabase
     ),
   ];
   if (missing.length) {
-    const { data } = await client.from("profiles").select("id, full_name").in("id", missing);
+    const { data, error } = await client.rpc("get_profile_summaries", { _ids: missing });
+    if (error) throw error;
     for (const p of data ?? []) names.set(p.id, p.full_name);
   }
 

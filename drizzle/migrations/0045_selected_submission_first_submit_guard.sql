@@ -1,0 +1,1 @@
+ALTER POLICY selected_submission_student_update_lock ON public.submissions WITH CHECK (true);

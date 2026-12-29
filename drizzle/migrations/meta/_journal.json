@@ -309,6 +309,20 @@
       "when": 1798526439731,
       "tag": "0043_selected_policy_identity_initplans",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798565701222,
+      "tag": "0044_selected_integrity_and_visibility_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798565859485,
+      "tag": "0045_selected_submission_first_submit_guard",
+      "breakpoints": true
     }
   ]
 }

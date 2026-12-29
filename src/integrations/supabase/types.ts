@@ -2604,6 +2604,10 @@ export type Database = {
         Args: { _class_id: string; _key: string }
         Returns: boolean
       }
+      selected_department_member_active: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
       selected_rubric_read_feature: {
         Args: { _rubric_id: string }
         Returns: boolean

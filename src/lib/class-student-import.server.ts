@@ -1,3 +1,5 @@
+import { hasVerifiedInvitationEmail } from "@/lib/institution-admin-verification";
+
 export const INELIGIBLE_STUDENT_IMPORT_REASON =
   "Student is not eligible for import into this class.";
 
@@ -190,6 +192,8 @@ export async function resolveAuthorizedImportContext({
     if (!roles?.has("student") || roles.has("admin")) continue;
     if (departmentStudentIds && !departmentStudentIds.has(p.id)) continue;
     const normalizedEmail = String(p.email).trim().toLowerCase();
+    const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(p.id);
+    if (accountError || !hasVerifiedInvitationEmail(account?.user, normalizedEmail)) continue;
     eligibleByEmail.set(normalizedEmail, {
       id: p.id,
       email: normalizedEmail,

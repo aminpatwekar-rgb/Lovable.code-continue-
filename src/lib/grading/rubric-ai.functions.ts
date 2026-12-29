@@ -1,8 +1,7 @@
+import { geminiWithFallback, textModels } from "@/lib/ai/models";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-const MODEL = "gemini-3.8-flash";
 type Input = { description: string; totalPoints?: number; levelCount?: number };
 
 function validate(input: Input): Input {
@@ -41,7 +40,7 @@ export const generateRubricWithAI = createServerFn({ method: "POST" })
     const timer = setTimeout(() => controller.abort(), 90000);
     let response: Response;
     try {
-      response = await fetch(`${GEMINI_API_BASE}/${encodeURIComponent(MODEL)}:generateContent`, { method: "POST", signal: controller.signal, headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: "You are an expert educator and assessment designer. Generate valid, practical rubrics and reply with JSON only." }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }) });
+      response = await geminiWithFallback("rubric", textModels(), { method: "POST", signal: controller.signal, headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: "You are an expert educator and assessment designer. Generate valid, practical rubrics and reply with JSON only." }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }) });
     } catch (error) {
       if ((error as Error)?.name === "AbortError") throw new Error("Rubric generation took too long. Try a shorter description.");
       throw new Error("Could not reach the AI service. Check your connection and try again.");

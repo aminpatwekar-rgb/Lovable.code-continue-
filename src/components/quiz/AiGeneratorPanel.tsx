@@ -60,7 +60,7 @@ export function AiGeneratorPanel({
   const [count, setCount] = useState(8);
   const [difficulty, setDifficulty] = useState<GenerationOptions["difficulty"]>("mixed");
   const [types, setTypes] = useState<QuestionType[]>(["mcq", "true_false", "short_answer"]);
-  const [withExplanations, setWithExplanations] = useState(true);
+  const [withExplanations, setWithExplanations] = useState(false);
   const [topic, setTopic] = useState("");
 
   async function ingest(files: FileList | null) {

@@ -1,3 +1,4 @@
+import { geminiWithFallback, textModels } from "@/lib/ai/models";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -11,8 +12,6 @@ import {
   type AiScanResult,
 } from "@/lib/grading/ai-detection";
 
-const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-const MODEL = "gemini-3.8-flash";
 /** Submissions per server call. The client sends larger selections in several calls. */
 const MAX_PER_CALL = 5;
 const MAX_CHARS = 12000;
@@ -40,8 +39,7 @@ async function askModel(text: string): Promise<ModelVerdict> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   try {
-    const response = await fetch(
-      `${GEMINI_API_BASE}/${encodeURIComponent(MODEL)}:generateContent`,
+    const response = await geminiWithFallback("ai-check", textModels(),
       {
         method: "POST",
         signal: controller.signal,
@@ -235,7 +233,7 @@ export const scanSubmissionsForAI = createServerFn({ method: "POST" })
           word_count: local.wordCount,
           signals,
           flagged,
-          model: verdict ? MODEL : null,
+          model: verdict ? (textModels()[0] ?? null) : null,
         };
       }
 

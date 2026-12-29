@@ -1,3 +1,4 @@
+import { geminiWithFallback, visionModels } from "@/lib/ai/models";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -486,8 +487,7 @@ export const analyzeHandwritingFile = createServerFn({ method: "POST" })
     const timer = setTimeout(() => controller.abort(), 45_000);
     let response: Response;
     try {
-      response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      response = await geminiWithFallback("handwriting", visionModels(),
         {
           method: "POST",
           signal: controller.signal,

@@ -12,9 +12,7 @@ import {
  * request is proxied through this handler.
  */
 
-const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-const MODEL = "gemini-3.8-flash";
-const FALLBACK_MODELS = ["gemini-3.5-flash-lite"];
+import { modelUrl, textModels } from "@/lib/ai/models";
 const TIMEOUT_MS = 120_000;
 
 export type GeneratedQuestion = {
@@ -373,7 +371,7 @@ function buildParts(prompt: string, attachments: MaterialAttachment[] | undefine
   return parts;
 }
 
-async function callModel(model: string, prompt: string, attachments?: MaterialAttachment[]): Promise<{ ok: true; content: string } | { ok: false; status: number; message: string }> {
+async function callModel(model: string, prompt: string, attachments?: MaterialAttachment[], useThinking = true): Promise<{ ok: true; content: string } | { ok: false; status: number; message: string }> {
   const key = process.env["GEMINI_API_KEY"];
   if (!key) throw new Error("Gemini AI is not configured. Add GEMINI_API_KEY to the server secrets.");
 
@@ -383,7 +381,7 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
   let res: Response;
   try {
     res = await fetch(
-      `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`,
+      modelUrl(model),
       {
         method: "POST",
         signal: controller.signal,
@@ -396,7 +394,9 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
           contents: [{ role: "user", parts: buildParts(prompt, attachments) }],
           generationConfig: {
             responseMimeType: "application/json",
-            thinkingConfig: { thinkingLevel: "LOW" },
+            ...(useThinking
+              ? { thinkingConfig: { thinkingLevel: model.includes("lite") ? "MINIMAL" : "LOW" } }
+              : {}),
           },
         }),
       },
@@ -411,6 +411,8 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
   clearTimeout(timer);
 
   if (res.status === 429) throw new Error("Gemini free-tier rate limit reached. Please wait and try again.");
+  // Some models refuse a thinking level: try once more without it.
+  if (res.status === 400 && useThinking) return callModel(model, prompt, attachments, false);
   if (res.status === 400) {
     const body = await res.text();
     console.error(`Gemini API bad request [400] model=${model}: ${body}`);
@@ -453,12 +455,17 @@ async function callModel(model: string, prompt: string, attachments?: MaterialAt
 async function callWithFallback(
   prompt: string,
   attachments?: MaterialAttachment[],
+  preferFallback = false,
 ): Promise<string> {
   let lastMessage = "The AI service failed. Please try again.";
-  for (const model of [MODEL, ...FALLBACK_MODELS]) {
+  const models = textModels();
+  if (preferFallback) models.reverse();
+  for (const model of models) {
     const result = await callModel(model, prompt, attachments);
     if (result.ok) return result.content;
     lastMessage = result.message;
+    // Only empty output, a missing model or a server error justifies a second model.
+    if (![200, 404].includes(result.status) && result.status < 500) break;
   }
   throw new Error(lastMessage);
 }
@@ -475,14 +482,17 @@ async function generateQuestions(data: GenerateInput): Promise<GeneratedQuestion
 
   for (let attempt = 0; attempt < 3 && collected.length < data.count; attempt += 1) {
     const needed = data.count - collected.length;
+    // Two spare questions on the first pass absorb quality-check rejections.
+    const requested = attempt === 0 && data.count <= 10 ? needed + 2 : needed;
     try {
       const content = await callWithFallback(
         buildPrompt({
           ...data,
-          count: needed,
+          count: requested,
           avoid: [...(data.avoid ?? []), ...collected.map((q) => q.prompt)].slice(0, 60),
         }),
         data.attachments,
+        lastError !== null,
       );
       const { accepted, rejections } = parseAndCleanQuestions(content, data);
       allRejections.push(...rejections);
@@ -501,7 +511,7 @@ async function generateQuestions(data: GenerateInput): Promise<GeneratedQuestion
       // Retry malformed / incomplete model output and transient 5xx responses only.
       // Do not spend more requests repeating rate limits, auth failures, bad requests, or timeouts.
       const retryable =
-        /unreadable response|didn\u0027t return any questions|questions didn\u0027t pass quality checks/i.test(message) ||
+        /unreadable response|didn.t return any questions|questions didn.t pass quality checks/i.test(message) ||
         /Gemini API failed \(5\d{2}\)/i.test(message);
       if (!retryable) break;
     }
@@ -544,7 +554,7 @@ export const generateQuizQuestions = createServerFn({ method: "POST" })
         _ledger_id: ledgerId,
         _successful: questions.length,
         _provider: "google-gemini-api",
-        _model: MODEL,
+        _model: textModels()[0],
         _input_tokens: null,
         _output_tokens: null,
       });
@@ -582,7 +592,7 @@ export const regenerateQuizQuestion = createServerFn({ method: "POST" })
         _ledger_id: ledgerId,
         _successful: 1,
         _provider: "google-gemini-api",
-        _model: MODEL,
+        _model: textModels()[0],
         _input_tokens: null,
         _output_tokens: null,
       });

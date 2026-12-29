@@ -13,22 +13,49 @@ export function jsonLd(data: Record<string, unknown>) {
   return { type: "application/ld+json", children: JSON.stringify(data) };
 }
 
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
 export const ORGANIZATION_LD = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": ORGANIZATION_ID,
   name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
   email: "workonyx.support@gmail.com",
   slogan: SITE_TAGLINE,
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: "workonyx.support@gmail.com",
+      url: `${SITE_URL}/contact`,
+    },
+  ],
 };
 
 export const WEBSITE_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": WEBSITE_ID,
   name: SITE_NAME,
   url: SITE_URL,
+  publisher: { "@id": ORGANIZATION_ID },
 };
+
+export function contactPageLd(description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": `${SITE_URL}/contact#webpage`,
+    name: "Contact ONYX — Support & Institutional Enquiries",
+    description,
+    url: `${SITE_URL}/contact`,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": ORGANIZATION_ID },
+  };
+}
 
 export const SOFTWARE_LD = {
   "@context": "https://schema.org",

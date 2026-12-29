@@ -12,14 +12,20 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AiDetectorAlternativeRouteImport } from './routes/ai-detector-alternative'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ClassroomAssignmentSoftwareRouteImport } from './routes/classroom-assignment-software'
+import { Route as CoachingCentreManagementRouteImport } from './routes/coaching-centre-management'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as HandwrittenGradingRouteImport } from './routes/handwritten-grading'
+import { Route as OnlineQuizMakerForTeachersRouteImport } from './routes/online-quiz-maker-for-teachers'
 import { Route as PasteLockedAssignmentsRouteImport } from './routes/paste-locked-assignments'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RubricGradingSoftwareRouteImport } from './routes/rubric-grading-software'
+import { Route as StopStudentsCopyPastingEssaysRouteImport } from './routes/stop-students-copy-pasting-essays'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WritingReplayRouteImport } from './routes/writing-replay'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
@@ -72,11 +78,28 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiDetectorAlternativeRoute = AiDetectorAlternativeRouteImport.update({
+  id: '/ai-detector-alternative',
+  path: '/ai-detector-alternative',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClassroomAssignmentSoftwareRoute =
+  ClassroomAssignmentSoftwareRouteImport.update({
+    id: '/classroom-assignment-software',
+    path: '/classroom-assignment-software',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CoachingCentreManagementRoute =
+  CoachingCentreManagementRouteImport.update({
+    id: '/coaching-centre-management',
+    path: '/coaching-centre-management',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -87,6 +110,12 @@ const HandwrittenGradingRoute = HandwrittenGradingRouteImport.update({
   path: '/handwritten-grading',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnlineQuizMakerForTeachersRoute =
+  OnlineQuizMakerForTeachersRouteImport.update({
+    id: '/online-quiz-maker-for-teachers',
+    path: '/online-quiz-maker-for-teachers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PasteLockedAssignmentsRoute = PasteLockedAssignmentsRouteImport.update({
   id: '/paste-locked-assignments',
   path: '/paste-locked-assignments',
@@ -112,6 +141,17 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RubricGradingSoftwareRoute = RubricGradingSoftwareRouteImport.update({
+  id: '/rubric-grading-software',
+  path: '/rubric-grading-software',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StopStudentsCopyPastingEssaysRoute =
+  StopStudentsCopyPastingEssaysRouteImport.update({
+    id: '/stop-students-copy-pasting-essays',
+    path: '/stop-students-copy-pasting-essays',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -325,14 +365,20 @@ const LovableEmailTransactionalPreviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ai-detector-alternative': typeof AiDetectorAlternativeRoute
   '/auth': typeof AuthRoute
+  '/classroom-assignment-software': typeof ClassroomAssignmentSoftwareRoute
+  '/coaching-centre-management': typeof CoachingCentreManagementRoute
   '/contact': typeof ContactRoute
   '/handwritten-grading': typeof HandwrittenGradingRoute
+  '/online-quiz-maker-for-teachers': typeof OnlineQuizMakerForTeachersRoute
   '/paste-locked-assignments': typeof PasteLockedAssignmentsRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rubric-grading-software': typeof RubricGradingSoftwareRoute
+  '/stop-students-copy-pasting-essays': typeof StopStudentsCopyPastingEssaysRoute
   '/terms': typeof TermsRoute
   '/writing-replay': typeof WritingReplayRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -374,14 +420,20 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ai-detector-alternative': typeof AiDetectorAlternativeRoute
   '/auth': typeof AuthRoute
+  '/classroom-assignment-software': typeof ClassroomAssignmentSoftwareRoute
+  '/coaching-centre-management': typeof CoachingCentreManagementRoute
   '/contact': typeof ContactRoute
   '/handwritten-grading': typeof HandwrittenGradingRoute
+  '/online-quiz-maker-for-teachers': typeof OnlineQuizMakerForTeachersRoute
   '/paste-locked-assignments': typeof PasteLockedAssignmentsRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rubric-grading-software': typeof RubricGradingSoftwareRoute
+  '/stop-students-copy-pasting-essays': typeof StopStudentsCopyPastingEssaysRoute
   '/terms': typeof TermsRoute
   '/writing-replay': typeof WritingReplayRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -425,14 +477,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/ai-detector-alternative': typeof AiDetectorAlternativeRoute
   '/auth': typeof AuthRoute
+  '/classroom-assignment-software': typeof ClassroomAssignmentSoftwareRoute
+  '/coaching-centre-management': typeof CoachingCentreManagementRoute
   '/contact': typeof ContactRoute
   '/handwritten-grading': typeof HandwrittenGradingRoute
+  '/online-quiz-maker-for-teachers': typeof OnlineQuizMakerForTeachersRoute
   '/paste-locked-assignments': typeof PasteLockedAssignmentsRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rubric-grading-software': typeof RubricGradingSoftwareRoute
+  '/stop-students-copy-pasting-essays': typeof StopStudentsCopyPastingEssaysRoute
   '/terms': typeof TermsRoute
   '/writing-replay': typeof WritingReplayRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
@@ -476,14 +534,20 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/ai-detector-alternative'
     | '/auth'
+    | '/classroom-assignment-software'
+    | '/coaching-centre-management'
     | '/contact'
     | '/handwritten-grading'
+    | '/online-quiz-maker-for-teachers'
     | '/paste-locked-assignments'
     | '/pricing'
     | '/privacy-policy'
     | '/refund-policy'
     | '/reset-password'
+    | '/rubric-grading-software'
+    | '/stop-students-copy-pasting-essays'
     | '/terms'
     | '/writing-replay'
     | '/achievements'
@@ -525,14 +589,20 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/ai-detector-alternative'
     | '/auth'
+    | '/classroom-assignment-software'
+    | '/coaching-centre-management'
     | '/contact'
     | '/handwritten-grading'
+    | '/online-quiz-maker-for-teachers'
     | '/paste-locked-assignments'
     | '/pricing'
     | '/privacy-policy'
     | '/refund-policy'
     | '/reset-password'
+    | '/rubric-grading-software'
+    | '/stop-students-copy-pasting-essays'
     | '/terms'
     | '/writing-replay'
     | '/achievements'
@@ -575,14 +645,20 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/ai-detector-alternative'
     | '/auth'
+    | '/classroom-assignment-software'
+    | '/coaching-centre-management'
     | '/contact'
     | '/handwritten-grading'
+    | '/online-quiz-maker-for-teachers'
     | '/paste-locked-assignments'
     | '/pricing'
     | '/privacy-policy'
     | '/refund-policy'
     | '/reset-password'
+    | '/rubric-grading-software'
+    | '/stop-students-copy-pasting-essays'
     | '/terms'
     | '/writing-replay'
     | '/_authenticated/achievements'
@@ -626,14 +702,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AiDetectorAlternativeRoute: typeof AiDetectorAlternativeRoute
   AuthRoute: typeof AuthRoute
+  ClassroomAssignmentSoftwareRoute: typeof ClassroomAssignmentSoftwareRoute
+  CoachingCentreManagementRoute: typeof CoachingCentreManagementRoute
   ContactRoute: typeof ContactRoute
   HandwrittenGradingRoute: typeof HandwrittenGradingRoute
+  OnlineQuizMakerForTeachersRoute: typeof OnlineQuizMakerForTeachersRoute
   PasteLockedAssignmentsRoute: typeof PasteLockedAssignmentsRoute
   PricingRoute: typeof PricingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RubricGradingSoftwareRoute: typeof RubricGradingSoftwareRoute
+  StopStudentsCopyPastingEssaysRoute: typeof StopStudentsCopyPastingEssaysRoute
   TermsRoute: typeof TermsRoute
   WritingReplayRoute: typeof WritingReplayRoute
   JoinCodeRoute: typeof JoinCodeRoute
@@ -667,11 +749,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-detector-alternative': {
+      id: '/ai-detector-alternative'
+      path: '/ai-detector-alternative'
+      fullPath: '/ai-detector-alternative'
+      preLoaderRoute: typeof AiDetectorAlternativeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classroom-assignment-software': {
+      id: '/classroom-assignment-software'
+      path: '/classroom-assignment-software'
+      fullPath: '/classroom-assignment-software'
+      preLoaderRoute: typeof ClassroomAssignmentSoftwareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coaching-centre-management': {
+      id: '/coaching-centre-management'
+      path: '/coaching-centre-management'
+      fullPath: '/coaching-centre-management'
+      preLoaderRoute: typeof CoachingCentreManagementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -686,6 +789,13 @@ declare module '@tanstack/react-router' {
       path: '/handwritten-grading'
       fullPath: '/handwritten-grading'
       preLoaderRoute: typeof HandwrittenGradingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online-quiz-maker-for-teachers': {
+      id: '/online-quiz-maker-for-teachers'
+      path: '/online-quiz-maker-for-teachers'
+      fullPath: '/online-quiz-maker-for-teachers'
+      preLoaderRoute: typeof OnlineQuizMakerForTeachersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/paste-locked-assignments': {
@@ -721,6 +831,20 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rubric-grading-software': {
+      id: '/rubric-grading-software'
+      path: '/rubric-grading-software'
+      fullPath: '/rubric-grading-software'
+      preLoaderRoute: typeof RubricGradingSoftwareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stop-students-copy-pasting-essays': {
+      id: '/stop-students-copy-pasting-essays'
+      path: '/stop-students-copy-pasting-essays'
+      fullPath: '/stop-students-copy-pasting-essays'
+      preLoaderRoute: typeof StopStudentsCopyPastingEssaysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1074,14 +1198,20 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AiDetectorAlternativeRoute: AiDetectorAlternativeRoute,
   AuthRoute: AuthRoute,
+  ClassroomAssignmentSoftwareRoute: ClassroomAssignmentSoftwareRoute,
+  CoachingCentreManagementRoute: CoachingCentreManagementRoute,
   ContactRoute: ContactRoute,
   HandwrittenGradingRoute: HandwrittenGradingRoute,
+  OnlineQuizMakerForTeachersRoute: OnlineQuizMakerForTeachersRoute,
   PasteLockedAssignmentsRoute: PasteLockedAssignmentsRoute,
   PricingRoute: PricingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RubricGradingSoftwareRoute: RubricGradingSoftwareRoute,
+  StopStudentsCopyPastingEssaysRoute: StopStudentsCopyPastingEssaysRoute,
   TermsRoute: TermsRoute,
   WritingReplayRoute: WritingReplayRoute,
   JoinCodeRoute: JoinCodeRoute,

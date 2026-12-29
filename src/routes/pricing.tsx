@@ -56,6 +56,11 @@ function PricingPage() {
         </p>
         <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 text-sm">
           <li>
+            <Link to="/classroom-assignment-software" className="text-primary hover:underline">
+              All solutions &amp; guides
+            </Link>
+          </li>
+          <li>
             <Link to="/paste-locked-assignments" className="text-primary hover:underline">
               Paste-locked assignments
             </Link>
@@ -68,6 +73,21 @@ function PricingPage() {
           <li>
             <Link to="/handwritten-grading" className="text-primary hover:underline">
               Handwritten &amp; typed grading
+            </Link>
+          </li>
+          <li>
+            <Link to="/online-quiz-maker-for-teachers" className="text-primary hover:underline">
+              Online quiz maker
+            </Link>
+          </li>
+          <li>
+            <Link to="/rubric-grading-software" className="text-primary hover:underline">
+              Rubric grading
+            </Link>
+          </li>
+          <li>
+            <Link to="/coaching-centre-management" className="text-primary hover:underline">
+              Coaching centres
             </Link>
           </li>
           <li>

@@ -11,9 +11,15 @@ The plans described here are SPARK (free), CORE (₹499 per 30 days), ORBIT (₹
 ## Pages
 
 - [ONYX](https://workonyx.org/): Product overview, classroom workflow, writing replay and interactive paste-lock demonstration.
+- [Classroom Assignment Software](https://workonyx.org/classroom-assignment-software): Hub of ONYX features, guides and classroom solutions.
 - [Paste-Locked Assignments](https://workonyx.org/paste-locked-assignments): How ONYX blocks copy, paste, right-click and text drag on desktop and mobile.
 - [Writing Replay](https://workonyx.org/writing-replay): Typing time, sudden text jumps, revision playback and optional on-demand AI checks.
 - [Handwritten Grading](https://workonyx.org/handwritten-grading): Camera captures, scans, multi-page PDFs, typed math keyboard and one grading queue.
+- [Online Quiz Maker](https://workonyx.org/online-quiz-maker-for-teachers): Unlimited manual quizzes, AI quiz generation, answer key edits and proctoring controls.
+- [Rubric Grading Software](https://workonyx.org/rubric-grading-software): Custom rubrics, inline comments, annotations and student progress reports.
+- [AI Detector Alternative](https://workonyx.org/ai-detector-alternative): Process evidence instead of black-box AI probability scores.
+- [How to Stop Students Copy-Pasting Essays](https://workonyx.org/stop-students-copy-pasting-essays): Practical teacher guide to reducing copy-paste shortcuts.
+- [Coaching Centre Software](https://workonyx.org/coaching-centre-management): Manage tuition batches, handwritten homework, quizzes, attendance and INR plans.
 - [Pricing](https://workonyx.org/pricing): Current plan prices, features and allowances.
 - [About ONYX](https://workonyx.org/about): Overview of ONYX (Online Network for Yielding Xcellence) and its operator.
 - [Contact](https://workonyx.org/contact): Contact ONYX for support and bespoke institution enquiries.

@@ -2487,6 +2487,7 @@ export type Database = {
         Returns: number
       }
       get_ai_credit_summary: { Args: { _class_id?: string }; Returns: Json }
+      get_class_join_code: { Args: { _class_id: string }; Returns: string }
       get_class_roster: {
         Args: { _class_id: string }
         Returns: {
@@ -2510,6 +2511,10 @@ export type Database = {
         Returns: Json
       }
       get_my_institution: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_submission: {
+        Args: { _assignment_id?: string; _submission_id?: string }
+        Returns: Json
+      }
       get_profile_emails: {
         Args: { _ids: string[] }
         Returns: {

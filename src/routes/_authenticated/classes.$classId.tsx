@@ -124,13 +124,20 @@ function ClassDetail() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("classes")
-        .select(
-          "id, name, subject, section, description, join_code, teacher_id, archived, banner_url",
-        )
+        .select("id, name, subject, section, description, teacher_id, archived, banner_url")
         .eq("id", classId)
         .maybeSingle();
       if (error) throw error;
-      return data as ClassRecord | null;
+      if (!data) return null;
+      let joinCode = "";
+      if (role === "admin" || data.teacher_id === user?.id) {
+        const { data: code, error: codeError } = await supabase.rpc("get_class_join_code", {
+          _class_id: classId,
+        });
+        if (codeError) throw codeError;
+        joinCode = code ?? "";
+      }
+      return { ...data, join_code: joinCode } as ClassRecord;
     },
   });
 

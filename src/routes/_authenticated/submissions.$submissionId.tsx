@@ -68,12 +68,22 @@ function ReviewSubmission() {
   const q = useQuery({
     queryKey: ["submission", submissionId],
     queryFn: async () => {
-      const { data: subRow, error } = await supabase
-        .from("submissions")
-        .select("*, assignments(id, title, max_marks, class_id)")
-        .eq("id", submissionId)
-        .maybeSingle();
-      if (error) throw error;
+      let subRow: any;
+      if (isTeacher) {
+        const { data, error } = await supabase
+          .from("submissions")
+          .select("*, assignments(id, title, max_marks, class_id)")
+          .eq("id", submissionId)
+          .maybeSingle();
+        if (error) throw error;
+        subRow = data;
+      } else {
+        const { data, error } = await supabase.rpc("get_my_submission", {
+          _submission_id: submissionId,
+        });
+        if (error) throw error;
+        subRow = data;
+      }
       if (!subRow) return null;
       const [summaries, emails] = await Promise.all([
         fetchProfileSummaries([subRow.student_id]),

@@ -323,6 +323,13 @@
       "when": 1798565859485,
       "tag": "0045_selected_submission_first_submit_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798612330830,
+      "tag": "0046_selected_classroom_integrity_and_private_reads",
+      "breakpoints": true
     }
   ]
 }

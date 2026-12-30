@@ -68,7 +68,7 @@ function Classes() {
       if (isTeacher) {
         const { data: owned, error } = await supabase
           .from("classes")
-          .select("id, name, subject, section, join_code, description, class_members(count)")
+          .select("id, name, subject, section, description, class_members(count)")
           .eq("teacher_id", user!.id)
           .order("created_at", { ascending: false });
         if (error) throw error;
@@ -85,14 +85,23 @@ function Classes() {
         if (coIds.length) {
           const { data: coData, error: coError } = await supabase
             .from("classes")
-            .select("id, name, subject, section, join_code, description, class_members(count)")
+            .select("id, name, subject, section, description, class_members(count)")
             .in("id", coIds);
           if (coError) throw coError;
           co = coData ?? [];
         }
+        const ownedWithCodes = await Promise.all(
+          (owned ?? []).map(async (c) => {
+            const { data: joinCode, error: codeError } = await supabase.rpc("get_class_join_code", {
+              _class_id: c.id,
+            });
+            if (codeError) throw codeError;
+            return { ...c, join_code: joinCode ?? "" };
+          }),
+        );
         return [
-          ...(owned ?? []).map((c) => ({ ...c, coTeacher: false })),
-          ...(co ?? []).map((c) => ({ ...c, coTeacher: true })),
+          ...ownedWithCodes.map((c) => ({ ...c, coTeacher: false })),
+          ...(co ?? []).map((c) => ({ ...c, join_code: "", coTeacher: true })),
         ];
       }
       const { data: m, error: membershipError } = await supabase
@@ -104,10 +113,10 @@ function Classes() {
       if (!ids.length) return [];
       const { data, error } = await supabase
         .from("classes")
-        .select("id, name, subject, section, join_code, description, class_members(count)")
+        .select("id, name, subject, section, description, class_members(count)")
         .in("id", ids);
       if (error) throw error;
-      return (data ?? []).map((c) => ({ ...c, coTeacher: false }));
+      return (data ?? []).map((c) => ({ ...c, join_code: "", coTeacher: false }));
     },
   });
 
@@ -474,7 +483,7 @@ function Classes() {
                       {(c.class_members as unknown as { count: number }[])?.[0]?.count ?? 0}{" "}
                       students
                     </span>
-                    {isTeacher && (
+                    {isTeacher && c.join_code && (
                       <motion.button
                         type="button"
                         {...getPressProps(shouldReduceMotion, { hoverScale: 1.05, tapScale: 0.95 })}

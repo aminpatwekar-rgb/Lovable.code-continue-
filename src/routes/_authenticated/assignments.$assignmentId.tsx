@@ -376,13 +376,11 @@ function StudentSubmission({
   const submission = useQuery({
     queryKey: ["my-submission", assignment.id, userId],
     queryFn: async () => {
-      const { data: sub, error: submissionError } = await supabase
-        .from("submissions")
-        .select("*")
-        .eq("assignment_id", assignment.id)
-        .eq("student_id", userId)
-        .maybeSingle();
+      const { data, error: submissionError } = await supabase.rpc("get_my_submission", {
+        _assignment_id: assignment.id,
+      });
       if (submissionError) throw submissionError;
+      const sub = data as any;
       if (!sub) return null;
       const { data: files, error: filesError } = await supabase
         .from("submission_files")

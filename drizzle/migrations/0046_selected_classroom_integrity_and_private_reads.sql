@@ -216,9 +216,9 @@ USING (
     SELECT 1
     FROM public.assignments a
     JOIN public.classes c ON c.id = a.class_id
+    JOIN public.departments d ON d.id = c.department_id
     WHERE a.id = submissions.assignment_id
-      AND c.institution_id IS NOT NULL
-      AND public.is_institution_admin(c.institution_id)
+      AND public.is_institution_admin(d.institution_id)
   )
   OR (
     student_id = (SELECT auth.uid())

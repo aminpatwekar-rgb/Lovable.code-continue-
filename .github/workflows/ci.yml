@@ -25,5 +25,7 @@ jobs:
           bun-version: latest
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+      - name: Test
+        run: bunx vitest run
       - name: Build
         run: bun run build

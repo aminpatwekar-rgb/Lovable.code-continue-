@@ -1,3 +1,4 @@
+import { AiCreditMeter } from "@/components/billing/AiCredits";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Monitor, Moon, Sun, Check, WandSparkles } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -134,7 +135,9 @@ function SettingsPage() {
             <div className="space-y-3">
               <div>
                 <p className="text-sm font-medium">Theme style</p>
-                <p className="text-xs text-muted-foreground">Choose the visual character of ONYX.</p>
+                <p className="text-xs text-muted-foreground">
+                  Choose the visual character of ONYX.
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {THEME_STYLES.map((style) => {
@@ -148,12 +151,16 @@ function SettingsPage() {
                       aria-pressed={selected}
                       className={cn(
                         "h-auto min-w-0 flex-col items-stretch gap-2 rounded-lg p-2 text-left",
-                        selected && "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background",
+                        selected &&
+                          "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background",
                       )}
                     >
                       <span
                         aria-hidden="true"
-                        className={cn("h-10 w-full rounded-md border border-border/60", `theme-style-preview-${style}`)}
+                        className={cn(
+                          "h-10 w-full rounded-md border border-border/60",
+                          `theme-style-preview-${style}`,
+                        )}
                       />
                       <span className="flex w-full items-center justify-between gap-1 px-0.5 text-xs">
                         {THEME_STYLE_LABELS[style]}
@@ -177,7 +184,8 @@ function SettingsPage() {
                   aria-pressed={accent === null}
                   className={cn(
                     "size-10 rounded-full",
-                    accent === null && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+                    accent === null &&
+                      "ring-2 ring-foreground ring-offset-2 ring-offset-background",
                   )}
                 >
                   <WandSparkles className="size-4" />
@@ -205,7 +213,9 @@ function SettingsPage() {
                 })}
               </div>
               <p className="text-xs text-muted-foreground">
-                {accent ? `${ACCENT_SWATCH[accent].label} selected` : `${THEME_STYLE_LABELS[themeStyle]} theme accent selected`}
+                {accent
+                  ? `${ACCENT_SWATCH[accent].label} selected`
+                  : `${THEME_STYLE_LABELS[themeStyle]} theme accent selected`}
               </p>
             </div>
 
@@ -218,9 +228,12 @@ function SettingsPage() {
                     O
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">{THEME_STYLE_LABELS[themeStyle]} preview</p>
+                    <p className="text-sm font-semibold">
+                      {THEME_STYLE_LABELS[themeStyle]} preview
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                      {mode === "system" ? `System (${theme})` : mode} mode · {accent ? ACCENT_SWATCH[accent].label : "Theme"} accent
+                      {mode === "system" ? `System (${theme})` : mode} mode ·{" "}
+                      {accent ? ACCENT_SWATCH[accent].label : "Theme"} accent
                     </p>
                   </div>
                 </div>
@@ -267,6 +280,7 @@ function SettingsPage() {
         </div>
         <div className="space-y-3">
           <PlanUsageCard />
+          <AiCreditMeter />
           <StorageManagementCard />
           <BusinessModelPlans />
           <RazorpayTestCheckout />
@@ -297,7 +311,10 @@ function SettingsPage() {
               <p className="mt-1 text-xs text-muted-foreground">
                 Review how ONYX handles account, academic and uploaded information.
               </p>
-              <a href="mailto:workonyx.support@gmail.com" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
+              <a
+                href="mailto:workonyx.support@gmail.com"
+                className="mt-2 inline-block text-xs font-medium text-primary hover:underline"
+              >
                 workonyx.support@gmail.com
               </a>
             </div>

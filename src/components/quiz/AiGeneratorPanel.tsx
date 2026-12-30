@@ -1,3 +1,4 @@
+import { CreditHint } from "@/components/billing/AiCredits";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { FileUp, Loader2, Sparkles, X } from "lucide-react";
@@ -40,6 +41,7 @@ export type GenerationOptions = {
 export function AiGeneratorPanel({
   busy,
   onGenerate,
+  classId,
   material,
   onMaterialChange,
   attachments,
@@ -50,6 +52,7 @@ export function AiGeneratorPanel({
   onMaterialChange: (text: string) => void;
   attachments: MaterialAttachment[];
   onAttachmentsChange: (next: MaterialAttachment[]) => void;
+  classId?: string | null | undefined;
   onGenerate: (opts: GenerationOptions) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -85,7 +88,9 @@ export function AiGeneratorPanel({
         ) {
           keep = [];
           if (text.trim()) {
-            toast.warning(`${file.name}: too many images/pages attached already, using its text only.`);
+            toast.warning(
+              `${file.name}: too many images/pages attached already, using its text only.`,
+            );
           } else {
             toast.error(`${file.name} can't be added — the attached files are too large together.`);
             continue;
@@ -167,16 +172,19 @@ export function AiGeneratorPanel({
           }
         }}
         className={`cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-          dragging
-            ? "border-primary bg-primary/10"
-            : "border-border bg-muted/30 hover:bg-muted/50"
+          dragging ? "border-primary bg-primary/10" : "border-border bg-muted/30 hover:bg-muted/50"
         }`}
       >
         <FileUp className="mx-auto size-6 text-muted-foreground" aria-hidden />
         <p className="mt-2 text-sm font-medium">
-          {dragging ? "Drop files to add them" : "Drag & drop files here, paste an image, or click to upload"}
+          {dragging
+            ? "Drop files to add them"
+            : "Drag & drop files here, paste an image, or click to upload"}
         </p>
-        <p className="text-xs text-muted-foreground">PDF, DOCX, PPTX, images (PNG/JPG) or TXT — up to 20 MB each. Charts, diagrams and slides are read visually.</p>
+        <p className="text-xs text-muted-foreground">
+          PDF, DOCX, PPTX, images (PNG/JPG) or TXT — up to 20 MB each. Charts, diagrams and slides
+          are read visually.
+        </p>
         <Button
           type="button"
           variant="outline"
@@ -311,10 +319,13 @@ export function AiGeneratorPanel({
         Include answer explanations
       </label>
 
+      <CreditHint cost={count} classId={classId} />
       <Button
         type="button"
         disabled={!canGenerate}
-        onClick={() => onGenerate({ material, count, difficulty, types, withExplanations, topic, attachments })}
+        onClick={() =>
+          onGenerate({ material, count, difficulty, types, withExplanations, topic, attachments })
+        }
         className="w-full"
       >
         {busy ? (

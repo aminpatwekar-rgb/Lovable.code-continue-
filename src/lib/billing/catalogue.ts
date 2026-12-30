@@ -32,7 +32,7 @@ export const plans: Plan[] = [
     classes: "1 class",
     students: `${catalogueLimits.spark.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.spark.storageBytes),
-    ai: "10 AI quiz questions/month",
+    ai: "30 AI credits/month",
     features: [
       "Paste-locked assignments",
       "Unlimited manual assignments",
@@ -51,7 +51,7 @@ export const plans: Plan[] = [
           "Store supported class materials and submissions within the plan's displayed storage allowance.",
       },
       {
-        title: "10 AI quiz questions/month",
+        title: "30 AI credits/month",
         description: "Use AI-assisted quiz generation for up to 10 generated questions each month.",
       },
       {
@@ -86,7 +86,7 @@ export const plans: Plan[] = [
     classes: "3 classes",
     students: `${catalogueLimits.core.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.core.storageBytes),
-    ai: "50 AI quiz questions/month",
+    ai: "150 AI credits/month",
     features: [
       "Everything in SPARK",
       "More classroom capacity and storage",
@@ -102,8 +102,8 @@ export const plans: Plan[] = [
         description: "1 GB for class resources and student submissions.",
       },
       {
-        title: "50 AI quiz questions/month",
-        description: "Generate up to 50 quiz questions with AI each month.",
+        title: "150 AI credits/month",
+        description: "Used for AI quiz questions (1 each), rubrics, writing checks and handwriting (2 each).",
       },
       {
         title: "Everything in SPARK",
@@ -125,7 +125,7 @@ export const plans: Plan[] = [
     classes: "10 classes",
     students: `${catalogueLimits.orbit.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.orbit.storageBytes),
-    ai: "200 AI quiz questions/month",
+    ai: "600 AI credits/month",
     features: [
       "Everything in CORE",
       "Advanced grading and rubric grading",
@@ -133,7 +133,7 @@ export const plans: Plan[] = [
       "Quiz controls and quiz lockdown",
       "Advanced analytics, progress reports and CSV import",
       "Institution workspace: join links, departments and classes",
-      "AI check on the submissions you choose",
+      "AI-writing check: a signal for the teacher, not proof",
     ],
     featured: true,
     details: [
@@ -146,8 +146,8 @@ export const plans: Plan[] = [
         description: "10 GB for course resources, assignment attachments, and student submissions.",
       },
       {
-        title: "200 AI quiz questions/month",
-        description: "Generate up to 200 quiz questions with AI each month.",
+        title: "600 AI credits/month",
+        description: "Used for AI quiz questions (1 each), rubrics, writing checks and handwriting (2 each).",
       },
       {
         title: "Advanced grading and rubrics",

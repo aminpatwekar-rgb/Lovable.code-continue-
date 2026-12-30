@@ -199,7 +199,7 @@ export function AiScanPanel({ submissionId }: { submissionId: string }) {
           ) : (
             <ScanSearch className="mr-2 size-4" />
           )}
-          {busy ? "Scanning…" : scan ? "Rescan" : "Scan for AI"}
+          {busy ? "Scanning…" : scan ? "Rescan (2 credits)" : "Scan for AI (2 credits)"}
         </Button>
       </div>
       {scan ? (
@@ -262,7 +262,8 @@ export function AiScanToolbar({
           <span>{selectedIds.length} selected</span>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => setConfirming(true)}>
-              <ScanSearch className="mr-2 size-4" /> Scan selected for AI
+              <ScanSearch className="mr-2 size-4" /> Scan selected for AI (2 credits each, saved
+              results free)
             </Button>
             <Button size="sm" variant="ghost" onClick={onClear}>
               Clear

@@ -23,14 +23,14 @@ export type ViewerViolation = { id: string; kind: string; occurred_at: string };
 function isPhotoFile(file: ViewerFile) {
   return Boolean(
     file.mime_type?.startsWith("image/") ||
-      /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i.test(file.file_name ?? ""),
+    /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i.test(file.file_name ?? ""),
   );
 }
 
 function HandwritingAssist({ file }: { file: ViewerFile }) {
   const analyze = useServerFn(analyzeHandwritingFile);
   const mutation = useMutation({
-    mutationFn: () => analyze({ data: { fileId: file.id } }),
+    mutationFn: (force: boolean) => analyze({ data: { fileId: file.id, force } }),
   });
 
   return (
@@ -39,14 +39,31 @@ function HandwritingAssist({ file }: { file: ViewerFile }) {
         type="button"
         variant="outline"
         size="sm"
-        onClick={() => mutation.mutate()}
+        onClick={() => mutation.mutate(false)}
         disabled={mutation.isPending}
       >
-        {mutation.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <ScanText className="mr-2 size-4" />}
+        {mutation.isPending ? (
+          <Loader2 className="mr-2 size-4 animate-spin" />
+        ) : (
+          <ScanText className="mr-2 size-4" />
+        )}
         {mutation.isPending ? "Transcribing…" : "Assist with transcription"}
       </Button>
+      <p className="mt-1 text-xs text-muted-foreground">2 credits. Saved results are free.</p>
+      {mutation.data && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={mutation.isPending}
+          onClick={() => mutation.mutate(true)}
+        >
+          Re-transcribe (2 credits)
+        </Button>
+      )}
       <p className="text-xs text-muted-foreground">
-        AI transcription is a draft for the teacher to verify. It does not grade the answer or change marks.
+        AI transcription is a draft for the teacher to verify. It does not grade the answer or
+        change marks.
       </p>
       {mutation.isError && (
         <p role="alert" className="text-sm text-destructive">
@@ -61,12 +78,18 @@ function HandwritingAssist({ file }: { file: ViewerFile }) {
               {mutation.data.confidence} confidence
             </span>
           </div>
-          <p className="whitespace-pre-wrap break-words text-sm leading-6">{mutation.data.transcription}</p>
+          <p className="whitespace-pre-wrap break-words text-sm leading-6">
+            {mutation.data.transcription}
+          </p>
           {mutation.data.unclearSegments.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Please verify these segments</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                Please verify these segments
+              </p>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-                {mutation.data.unclearSegments.map((segment, index) => <li key={`${index}-${segment}`}>{segment}</li>)}
+                {mutation.data.unclearSegments.map((segment, index) => (
+                  <li key={`${index}-${segment}`}>{segment}</li>
+                ))}
               </ul>
             </div>
           )}
@@ -74,7 +97,9 @@ function HandwritingAssist({ file }: { file: ViewerFile }) {
             <div>
               <p className="text-xs font-medium text-muted-foreground">Image legibility</p>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-                {mutation.data.observations.map((observation, index) => <li key={`${index}-${observation}`}>{observation}</li>)}
+                {mutation.data.observations.map((observation, index) => (
+                  <li key={`${index}-${observation}`}>{observation}</li>
+                ))}
               </ul>
             </div>
           )}
@@ -86,7 +111,9 @@ function HandwritingAssist({ file }: { file: ViewerFile }) {
 
 function supportsHandwritingAssist(file: ViewerFile) {
   const mime = file.mime_type?.toLowerCase();
-  return mime ? ["image/jpeg", "image/png", "image/webp"].includes(mime) : /\.(jpe?g|png|webp)$/i.test(file.file_name ?? "");
+  return mime
+    ? ["image/jpeg", "image/png", "image/webp"].includes(mime)
+    : /\.(jpe?g|png|webp)$/i.test(file.file_name ?? "");
 }
 
 /** The student's work: photographed pages, typed answer with equations, and paste warnings. */
@@ -141,18 +168,44 @@ export function SubmissionViewer({
             {pages.map((p, i) => (
               <figure key={p.id} className="panel min-w-0 overflow-hidden p-0">
                 {isPhotoFile(p) ? (
-                  <button type="button" onClick={() => setPreviewFile(p)} aria-label={`Preview ${p.file_name || `photo ${i + 1}`}`} className="block w-full cursor-zoom-in">
-                    <ProxiedFileImage fileId={p.id} alt={p.file_name || `Photo ${i + 1}`} className="max-h-[70vh] w-full bg-muted/30 object-contain" />
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile(p)}
+                    aria-label={`Preview ${p.file_name || `photo ${i + 1}`}`}
+                    className="block w-full cursor-zoom-in"
+                  >
+                    <ProxiedFileImage
+                      fileId={p.id}
+                      alt={p.file_name || `Photo ${i + 1}`}
+                      className="max-h-[70vh] w-full bg-muted/30 object-contain"
+                    />
                   </button>
                 ) : (
-                  <button type="button" onClick={() => setPreviewFile(p)} className="flex min-h-28 w-full items-center gap-3 p-4 text-left hover:bg-accent/40">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile(p)}
+                    className="flex min-h-28 w-full items-center gap-3 p-4 text-left hover:bg-accent/40"
+                  >
                     <FileUp className="size-6 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 break-words text-sm font-medium">{p.file_name}</span>
+                    <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                      {p.file_name}
+                    </span>
                     <span className="text-xs font-medium text-primary">Preview</span>
                   </button>
                 )}
-                <figcaption className="break-words px-3 py-2 text-xs text-muted-foreground">{p.file_name || `File ${i + 1}`}</figcaption>
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3"><Button type="button" variant="outline" size="sm" onClick={() => setPreviewFile(p)}>Preview file</Button></div>
+                <figcaption className="break-words px-3 py-2 text-xs text-muted-foreground">
+                  {p.file_name || `File ${i + 1}`}
+                </figcaption>
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPreviewFile(p)}
+                  >
+                    Preview file
+                  </Button>
+                </div>
                 {isPhotoFile(p) && supportsHandwritingAssist(p) && <HandwritingAssist file={p} />}
               </figure>
             ))}
@@ -174,7 +227,13 @@ export function SubmissionViewer({
                 <figure key={f.id}>
                   <button
                     type="button"
-                    onClick={() => setPreviewFile({ id: f.id, file_name: f.caption || f.file_name || "Student illustration", mime_type: f.mime_type?.startsWith("image/") ? f.mime_type : "image/jpeg" })}
+                    onClick={() =>
+                      setPreviewFile({
+                        id: f.id,
+                        file_name: f.caption || f.file_name || "Student illustration",
+                        mime_type: f.mime_type?.startsWith("image/") ? f.mime_type : "image/jpeg",
+                      })
+                    }
                     aria-label={`Enlarge ${f.caption || "student illustration"}`}
                     className="group relative block w-full cursor-zoom-in overflow-hidden rounded-md border border-border bg-muted/20"
                   >

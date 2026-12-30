@@ -1,3 +1,4 @@
+import { CreditHint } from "@/components/billing/AiCredits";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -116,16 +117,30 @@ function Page() {
   const [aiLevelCount, setAiLevelCount] = useState("4");
 
   const aiGenerateMutation = useMutation({
-    mutationFn: () => generateRubricWithAI({ data: { description: aiDescription, totalPoints: Number(aiTotalPoints), levelCount: Number(aiLevelCount) } }),
+    mutationFn: () =>
+      generateRubricWithAI({
+        data: {
+          description: aiDescription,
+          totalPoints: Number(aiTotalPoints),
+          levelCount: Number(aiLevelCount),
+        },
+      }),
     onSuccess: (generated) => {
       setForm({
         id: null,
         title: generated.title,
         description: generated.description,
         criteria: generated.criteria.map((criterion: Omit<Criterion, "key" | "id">) => ({
-          key: newKey(), title: criterion.title, description: criterion.description,
+          key: newKey(),
+          title: criterion.title,
+          description: criterion.description,
           max_points: criterion.max_points,
-          levels: criterion.levels.map((level: Omit<RubricLevel, "key" | "id">) => ({ key: newKey(), label: level.label, description: level.description, points: level.points })),
+          levels: criterion.levels.map((level: Omit<RubricLevel, "key" | "id">) => ({
+            key: newKey(),
+            label: level.label,
+            description: level.description,
+            points: level.points,
+          })),
         })),
       });
       toast.success("Rubric generated. Review it and edit anything before saving.");
@@ -177,12 +192,15 @@ function Page() {
           throw new Error(`Add at least one performance level for “${criterion.title}”.`);
         }
         for (const level of criterion.levels) {
-          if (!level.label.trim()) throw new Error(`Name every performance level in “${criterion.title}”.`);
+          if (!level.label.trim())
+            throw new Error(`Name every performance level in “${criterion.title}”.`);
           if (!Number.isFinite(Number(level.points)) || Number(level.points) < 0) {
             throw new Error(`Enter a valid score for “${level.label}”.`);
           }
           if (Number(level.points) > Number(criterion.max_points)) {
-            throw new Error(`“${level.label}” cannot score more than the ${criterion.max_points}-point maximum for “${criterion.title}”.`);
+            throw new Error(
+              `“${level.label}” cannot score more than the ${criterion.max_points}-point maximum for “${criterion.title}”.`,
+            );
           }
         }
       }
@@ -195,9 +213,14 @@ function Page() {
       if (form.id) {
         // Protect historical grading records: removing a criterion that has been graded
         // would cascade-delete those records, so prevent that edit.
-        const existingResult = await db.from("rubric_criteria").select("id").eq("rubric_id", form.id);
+        const existingResult = await db
+          .from("rubric_criteria")
+          .select("id")
+          .eq("rubric_id", form.id);
         if (existingResult.error) throw existingResult.error;
-        const currentIds = new Set(form.criteria.flatMap((criterion) => criterion.id ? [criterion.id] : []));
+        const currentIds = new Set(
+          form.criteria.flatMap((criterion) => (criterion.id ? [criterion.id] : [])),
+        );
         const removedIds = (existingResult.data ?? [])
           .map((criterion: any) => criterion.id as string)
           .filter((id: string) => !currentIds.has(id));
@@ -270,9 +293,12 @@ function Page() {
           criterionId = insertCriterion.data.id;
         }
 
-        const levelsResult = await db.from("rubric_levels").select("id").eq("criterion_id", criterionId);
+        const levelsResult = await db
+          .from("rubric_levels")
+          .select("id")
+          .eq("criterion_id", criterionId);
         if (levelsResult.error) throw levelsResult.error;
-        const levelIds = new Set(criterion.levels.flatMap((level) => level.id ? [level.id] : []));
+        const levelIds = new Set(criterion.levels.flatMap((level) => (level.id ? [level.id] : [])));
         const removedLevelIds = (levelsResult.data ?? [])
           .map((level: any) => level.id as string)
           .filter((id: string) => !levelIds.has(id));
@@ -290,7 +316,10 @@ function Page() {
             points: Number(level.points),
           };
           if (level.id) {
-            const updateLevel = await db.from("rubric_levels").update(levelValues).eq("id", level.id);
+            const updateLevel = await db
+              .from("rubric_levels")
+              .update(levelValues)
+              .eq("id", level.id);
             if (updateLevel.error) throw updateLevel.error;
           } else {
             const insertLevel = await db.from("rubric_levels").insert(levelValues);
@@ -378,7 +407,11 @@ function Page() {
   }
 
   if (!allowed) {
-    return <div className="panel p-10 text-center text-sm text-muted-foreground">Rubrics are available on eligible teacher plans.</div>;
+    return (
+      <div className="panel p-10 text-center text-sm text-muted-foreground">
+        Rubrics are available on eligible teacher plans.
+      </div>
+    );
   }
 
   return (
@@ -406,7 +439,9 @@ function Page() {
           <div className="panel space-y-3 p-8">
             <p className="font-medium">Rubrics couldn’t be loaded.</p>
             <p className="text-sm text-muted-foreground">Check your connection and try again.</p>
-            <Button variant="outline" onClick={() => rubricsQuery.refetch()}>Try again</Button>
+            <Button variant="outline" onClick={() => rubricsQuery.refetch()}>
+              Try again
+            </Button>
           </div>
         ) : (rubricsQuery.data ?? []).length === 0 ? (
           <div className="panel flex flex-col items-center px-6 py-14 text-center">
@@ -415,22 +450,33 @@ function Page() {
             </div>
             <h2 className="font-semibold">Start with your first rubric</h2>
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
-              Add criteria such as accuracy and presentation, then set the score for each performance level.
+              Add criteria such as accuracy and presentation, then set the score for each
+              performance level.
             </p>
-            <Button className="mt-5" onClick={openNew}><Plus className="mr-2 size-4" />Create rubric</Button>
+            <Button className="mt-5" onClick={openNew}>
+              <Plus className="mr-2 size-4" />
+              Create rubric
+            </Button>
           </div>
         ) : (
           <div className="grid gap-4">
             {(rubricsQuery.data ?? []).map((rubric: any) => {
               const criteria = rubric.rubric_criteria ?? [];
-              const points = criteria.reduce((sum: number, criterion: any) => sum + Number(criterion.max_points || 0), 0);
+              const points = criteria.reduce(
+                (sum: number, criterion: any) => sum + Number(criterion.max_points || 0),
+                0,
+              );
               const isExpanded = expanded[rubric.id] ?? true;
               return (
                 <article key={rubric.id} className="panel min-w-0 overflow-hidden">
                   <div className="flex flex-col gap-4 border-b border-border/70 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
                     <div className="min-w-0 flex-1">
                       <h2 className="break-words text-lg font-semibold">{rubric.title}</h2>
-                      {rubric.description && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{rubric.description}</p>}
+                      {rubric.description && (
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                          {rubric.description}
+                        </p>
+                      )}
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
                           {criteria.length} {criteria.length === 1 ? "criterion" : "criteria"}
@@ -439,13 +485,15 @@ function Page() {
                           {points} total points
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          Updated {new Date(rubric.updated_at ?? rubric.created_at).toLocaleDateString()}
+                          Updated{" "}
+                          {new Date(rubric.updated_at ?? rubric.created_at).toLocaleDateString()}
                         </span>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Button variant="outline" size="sm" onClick={() => openEdit(rubric)}>
-                        <Pencil className="mr-2 size-4" />Edit
+                        <Pencil className="mr-2 size-4" />
+                        Edit
                       </Button>
                       <Button
                         variant="ghost"
@@ -462,9 +510,15 @@ function Page() {
                         size="icon"
                         aria-label={isExpanded ? "Hide rubric details" : "Show rubric details"}
                         title={isExpanded ? "Hide details" : "Show details"}
-                        onClick={() => setExpanded((current) => ({ ...current, [rubric.id]: !isExpanded }))}
+                        onClick={() =>
+                          setExpanded((current) => ({ ...current, [rubric.id]: !isExpanded }))
+                        }
                       >
-                        {isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                        {isExpanded ? (
+                          <ChevronUp className="size-4" />
+                        ) : (
+                          <ChevronDown className="size-4" />
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -472,33 +526,58 @@ function Page() {
                   {isExpanded && (
                     <div className="space-y-3 p-4 sm:p-5">
                       {criteria.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">This rubric doesn’t have any criteria yet. Select Edit to add some.</p>
-                      ) : criteria.map((criterion: any, index: number) => (
-                        <section key={criterion.id} className="rounded-xl border border-border/80 bg-background p-3 sm:p-4">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div className="flex min-w-0 items-start gap-3">
-                              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold">{index + 1}</span>
-                              <div className="min-w-0">
-                                <h3 className="break-words font-medium">{criterion.title}</h3>
-                                {criterion.description && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{criterion.description}</p>}
-                              </div>
-                            </div>
-                            <span className="shrink-0 text-sm font-semibold tabular-nums">{criterion.max_points} pts</span>
-                          </div>
-                          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                            {(criterion.rubric_levels ?? []).map((level: any) => (
-                              <div key={level.id} className="min-w-0 rounded-lg bg-muted/50 p-3">
-                                <div className="flex items-start justify-between gap-2">
-                                  <p className="break-words text-sm font-medium">{level.label}</p>
-                                  <span className="shrink-0 rounded-md bg-background px-2 py-0.5 text-xs font-semibold tabular-nums">{level.points}</span>
+                        <p className="text-sm text-muted-foreground">
+                          This rubric doesn’t have any criteria yet. Select Edit to add some.
+                        </p>
+                      ) : (
+                        criteria.map((criterion: any, index: number) => (
+                          <section
+                            key={criterion.id}
+                            className="rounded-xl border border-border/80 bg-background p-3 sm:p-4"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="flex min-w-0 items-start gap-3">
+                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold">
+                                  {index + 1}
+                                </span>
+                                <div className="min-w-0">
+                                  <h3 className="break-words font-medium">{criterion.title}</h3>
+                                  {criterion.description && (
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                                      {criterion.description}
+                                    </p>
+                                  )}
                                 </div>
-                                {level.description && <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{level.description}</p>}
                               </div>
-                            ))}
-                            {!(criterion.rubric_levels ?? []).length && <p className="text-sm text-muted-foreground">No performance levels.</p>}
-                          </div>
-                        </section>
-                      ))}
+                              <span className="shrink-0 text-sm font-semibold tabular-nums">
+                                {criterion.max_points} pts
+                              </span>
+                            </div>
+                            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                              {(criterion.rubric_levels ?? []).map((level: any) => (
+                                <div key={level.id} className="min-w-0 rounded-lg bg-muted/50 p-3">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <p className="break-words text-sm font-medium">{level.label}</p>
+                                    <span className="shrink-0 rounded-md bg-background px-2 py-0.5 text-xs font-semibold tabular-nums">
+                                      {level.points}
+                                    </span>
+                                  </div>
+                                  {level.description && (
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">
+                                      {level.description}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                              {!(criterion.rubric_levels ?? []).length && (
+                                <p className="text-sm text-muted-foreground">
+                                  No performance levels.
+                                </p>
+                              )}
+                            </div>
+                          </section>
+                        ))
+                      )}
                     </div>
                   )}
                 </article>
@@ -512,7 +591,8 @@ function Page() {
             <DialogHeader>
               <DialogTitle>{form.id ? "Edit rubric" : "Create a rubric"}</DialogTitle>
               <DialogDescription>
-                Name the rubric, add each criterion, and describe what each score means. Changes are saved when you select Save rubric.
+                Name the rubric, add each criterion, and describe what each score means. Changes are
+                saved when you select Save rubric.
               </DialogDescription>
             </DialogHeader>
 
@@ -522,8 +602,10 @@ function Page() {
                   <Sparkles className="size-4 text-primary" />
                   <h3 className="font-semibold">Generate with AI</h3>
                 </div>
+                <CreditHint cost={2} />
                 <p className="text-sm text-muted-foreground">
-                  Describe the assignment and how you want it graded. AI will draft criteria, performance levels, descriptions, and points for you to review.
+                  Describe the assignment and how you want it graded. AI will draft criteria,
+                  performance levels, descriptions, and points for you to review.
                 </p>
                 <Textarea
                   value={aiDescription}
@@ -535,11 +617,23 @@ function Page() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="ai-rubric-total">Total marks</Label>
-                    <Input id="ai-rubric-total" type="number" min="1" max="500" value={aiTotalPoints} onChange={(event) => setAiTotalPoints(event.target.value)} />
+                    <Input
+                      id="ai-rubric-total"
+                      type="number"
+                      min="1"
+                      max="500"
+                      value={aiTotalPoints}
+                      onChange={(event) => setAiTotalPoints(event.target.value)}
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="ai-rubric-levels">Performance levels</Label>
-                    <select id="ai-rubric-levels" value={aiLevelCount} onChange={(event) => setAiLevelCount(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                    <select
+                      id="ai-rubric-levels"
+                      value={aiLevelCount}
+                      onChange={(event) => setAiLevelCount(event.target.value)}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    >
                       <option value="2">2 levels</option>
                       <option value="3">3 levels</option>
                       <option value="4">4 levels</option>
@@ -550,34 +644,54 @@ function Page() {
                 <Button
                   type="button"
                   onClick={() => aiGenerateMutation.mutate()}
-                  disabled={aiGenerateMutation.isPending || aiDescription.trim().length < 20 || !(Number(aiTotalPoints) > 0)}
+                  disabled={
+                    aiGenerateMutation.isPending ||
+                    aiDescription.trim().length < 20 ||
+                    !(Number(aiTotalPoints) > 0)
+                  }
                 >
-                  {aiGenerateMutation.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Sparkles className="mr-2 size-4" />}
+                  {aiGenerateMutation.isPending ? (
+                    <Loader2 className="mr-2 size-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="mr-2 size-4" />
+                  )}
                   {aiGenerateMutation.isPending ? "Generating rubric…" : "Generate rubric"}
                 </Button>
-                <p className="text-xs text-muted-foreground">This fills the editor but does not save automatically. Check the criteria and scores before saving.</p>
+                <p className="text-xs text-muted-foreground">
+                  This fills the editor but does not save automatically. Check the criteria and
+                  scores before saving.
+                </p>
               </section>
             )}
 
             <div className="space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="rubric-title">Rubric name <span className="text-destructive">*</span></Label>
+                  <Label htmlFor="rubric-title">
+                    Rubric name <span className="text-destructive">*</span>
+                  </Label>
                   <Input
                     id="rubric-title"
                     autoFocus
                     value={form.title}
-                    onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, title: event.target.value }))
+                    }
                     placeholder="e.g. Research assignment"
                     maxLength={120}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="rubric-description">Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                  <Label htmlFor="rubric-description">
+                    Description{" "}
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
                   <Textarea
                     id="rubric-description"
                     value={form.description}
-                    onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, description: event.target.value }))
+                    }
                     placeholder="What is this rubric used to assess?"
                     rows={2}
                     maxLength={1000}
@@ -588,17 +702,27 @@ function Page() {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-3">
                 <div>
                   <p className="font-medium">Grading criteria</p>
-                  <p className="text-xs text-muted-foreground">Each criterion has its own maximum score and performance levels.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Each criterion has its own maximum score and performance levels.
+                  </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold tabular-nums">{totalPoints} total points</span>
+                  <span className="text-sm font-semibold tabular-nums">
+                    {totalPoints} total points
+                  </span>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setForm((current) => ({ ...current, criteria: [...current.criteria, makeCriterion()] }))}
+                    onClick={() =>
+                      setForm((current) => ({
+                        ...current,
+                        criteria: [...current.criteria, makeCriterion()],
+                      }))
+                    }
                   >
-                    <Plus className="mr-1.5 size-4" />Add criterion
+                    <Plus className="mr-1.5 size-4" />
+                    Add criterion
                   </Button>
                 </div>
               </div>
@@ -606,15 +730,25 @@ function Page() {
               {form.criteria.length === 0 && (
                 <div className="rounded-lg border border-dashed border-border p-6 text-center">
                   <p className="text-sm text-muted-foreground">No criteria added yet.</p>
-                  <Button className="mt-3" variant="outline" onClick={() => setForm((current) => ({ ...current, criteria: [makeCriterion()] }))}>
-                    <Plus className="mr-2 size-4" />Add first criterion
+                  <Button
+                    className="mt-3"
+                    variant="outline"
+                    onClick={() =>
+                      setForm((current) => ({ ...current, criteria: [makeCriterion()] }))
+                    }
+                  >
+                    <Plus className="mr-2 size-4" />
+                    Add first criterion
                   </Button>
                 </div>
               )}
 
               <div className="space-y-4">
                 {form.criteria.map((criterion, index) => (
-                  <section key={criterion.key} className="min-w-0 rounded-xl border border-border p-3 sm:p-4">
+                  <section
+                    key={criterion.key}
+                    className="min-w-0 rounded-xl border border-border p-3 sm:p-4"
+                  >
                     <div className="mb-4 flex items-center justify-between gap-3">
                       <h3 className="font-semibold">Criterion {index + 1}</h3>
                       <Button
@@ -622,22 +756,29 @@ function Page() {
                         variant="ghost"
                         size="sm"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => setForm((current) => ({
-                          ...current,
-                          criteria: current.criteria.filter((item) => item.key !== criterion.key),
-                        }))}
+                        onClick={() =>
+                          setForm((current) => ({
+                            ...current,
+                            criteria: current.criteria.filter((item) => item.key !== criterion.key),
+                          }))
+                        }
                       >
-                        <Trash2 className="mr-1.5 size-4" />Remove criterion
+                        <Trash2 className="mr-1.5 size-4" />
+                        Remove criterion
                       </Button>
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_130px]">
                       <div className="space-y-2">
-                        <Label htmlFor={`criterion-title-${criterion.key}`}>Criterion name <span className="text-destructive">*</span></Label>
+                        <Label htmlFor={`criterion-title-${criterion.key}`}>
+                          Criterion name <span className="text-destructive">*</span>
+                        </Label>
                         <Input
                           id={`criterion-title-${criterion.key}`}
                           value={criterion.title}
-                          onChange={(event) => updateCriterion(criterion.key, { title: event.target.value })}
+                          onChange={(event) =>
+                            updateCriterion(criterion.key, { title: event.target.value })
+                          }
                           placeholder="e.g. Technical accuracy"
                           maxLength={120}
                         />
@@ -650,16 +791,25 @@ function Page() {
                           min="0.5"
                           step="0.5"
                           value={criterion.max_points}
-                          onChange={(event) => updateCriterion(criterion.key, { max_points: Number(event.target.value) })}
+                          onChange={(event) =>
+                            updateCriterion(criterion.key, {
+                              max_points: Number(event.target.value),
+                            })
+                          }
                         />
                       </div>
                     </div>
                     <div className="mt-3 space-y-2">
-                      <Label htmlFor={`criterion-description-${criterion.key}`}>What is being assessed? <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                      <Label htmlFor={`criterion-description-${criterion.key}`}>
+                        What is being assessed?{" "}
+                        <span className="font-normal text-muted-foreground">(optional)</span>
+                      </Label>
                       <Textarea
                         id={`criterion-description-${criterion.key}`}
                         value={criterion.description}
-                        onChange={(event) => updateCriterion(criterion.key, { description: event.target.value })}
+                        onChange={(event) =>
+                          updateCriterion(criterion.key, { description: event.target.value })
+                        }
                         placeholder="Explain what students should demonstrate."
                         rows={2}
                         maxLength={800}
@@ -670,37 +820,60 @@ function Page() {
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="text-sm font-medium">Performance levels</p>
-                          <p className="text-xs text-muted-foreground">Use clear descriptions so students understand each score.</p>
+                          <p className="text-xs text-muted-foreground">
+                            Use clear descriptions so students understand each score.
+                          </p>
                         </div>
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => updateCriterion(criterion.key, {
-                            levels: [...criterion.levels, makeLevel("New level", 0)],
-                          })}
+                          onClick={() =>
+                            updateCriterion(criterion.key, {
+                              levels: [...criterion.levels, makeLevel("New level", 0)],
+                            })
+                          }
                         >
-                          <Plus className="mr-1.5 size-4" />Add level
+                          <Plus className="mr-1.5 size-4" />
+                          Add level
                         </Button>
                       </div>
 
                       <div className="space-y-3">
                         {criterion.levels.map((level, levelIndex) => (
-                          <div key={level.key} className="grid min-w-0 gap-3 rounded-lg bg-muted/35 p-3 sm:grid-cols-[minmax(0,1fr)_100px_40px]">
+                          <div
+                            key={level.key}
+                            className="grid min-w-0 gap-3 rounded-lg bg-muted/35 p-3 sm:grid-cols-[minmax(0,1fr)_100px_40px]"
+                          >
                             <div className="min-w-0 space-y-2">
-                              <Label htmlFor={`level-label-${level.key}`}>Level {levelIndex + 1} name</Label>
+                              <Label htmlFor={`level-label-${level.key}`}>
+                                Level {levelIndex + 1} name
+                              </Label>
                               <Input
                                 id={`level-label-${level.key}`}
                                 value={level.label}
-                                onChange={(event) => updateLevel(criterion.key, level.key, { label: event.target.value })}
+                                onChange={(event) =>
+                                  updateLevel(criterion.key, level.key, {
+                                    label: event.target.value,
+                                  })
+                                }
                                 placeholder="e.g. Excellent"
                                 maxLength={80}
                               />
-                              <Label htmlFor={`level-description-${level.key}`}>Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                              <Label htmlFor={`level-description-${level.key}`}>
+                                Description{" "}
+                                <span className="font-normal text-muted-foreground">
+                                  (optional)
+                                </span>
+                              </Label>
                               <Textarea
                                 id={`level-description-${level.key}`}
                                 value={level.description}
-                                onChange={(event) => updateLevel(criterion.key, level.key, { description: event.target.value })}
+                                onChange={(event) =>
+                                  updateLevel(criterion.key, level.key, {
+                                    description: event.target.value,
+                                  })
+                                }
                                 placeholder="What does this level look like?"
                                 rows={2}
                                 maxLength={500}
@@ -715,9 +888,15 @@ function Page() {
                                 max={criterion.max_points}
                                 step="0.5"
                                 value={level.points}
-                                onChange={(event) => updateLevel(criterion.key, level.key, { points: Number(event.target.value) })}
+                                onChange={(event) =>
+                                  updateLevel(criterion.key, level.key, {
+                                    points: Number(event.target.value),
+                                  })
+                                }
                               />
-                              <p className="text-xs text-muted-foreground">Up to {criterion.max_points}</p>
+                              <p className="text-xs text-muted-foreground">
+                                Up to {criterion.max_points}
+                              </p>
                             </div>
                             <div className="flex items-start justify-end sm:justify-center sm:pt-7">
                               <Button
@@ -727,11 +906,19 @@ function Page() {
                                 aria-label={`Remove ${level.label || "performance level"}`}
                                 title="Remove level"
                                 disabled={criterion.levels.length <= 1}
-                                onClick={() => updateCriterion(criterion.key, {
-                                  levels: criterion.levels.filter((item) => item.key !== level.key),
-                                })}
+                                onClick={() =>
+                                  updateCriterion(criterion.key, {
+                                    levels: criterion.levels.filter(
+                                      (item) => item.key !== level.key,
+                                    ),
+                                  })
+                                }
                               >
-                                {criterion.levels.length <= 1 ? <X className="size-4 text-muted-foreground" /> : <Trash2 className="size-4 text-destructive" />}
+                                {criterion.levels.length <= 1 ? (
+                                  <X className="size-4 text-muted-foreground" />
+                                ) : (
+                                  <Trash2 className="size-4 text-destructive" />
+                                )}
                               </Button>
                             </div>
                           </div>
@@ -744,7 +931,13 @@ function Page() {
             </div>
 
             <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-0">
-              <Button variant="outline" onClick={() => setEditorOpen(false)} disabled={saveMutation.isPending}>Cancel</Button>
+              <Button
+                variant="outline"
+                onClick={() => setEditorOpen(false)}
+                disabled={saveMutation.isPending}
+              >
+                Cancel
+              </Button>
               <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? "Saving…" : form.id ? "Save changes" : "Save rubric"}
               </Button>
@@ -752,12 +945,19 @@ function Page() {
           </DialogContent>
         </Dialog>
 
-        <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleteMutation.isPending) setDeleteTarget(null); }}>
+        <AlertDialog
+          open={!!deleteTarget}
+          onOpenChange={(open) => {
+            if (!open && !deleteMutation.isPending) setDeleteTarget(null);
+          }}
+        >
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete this rubric?</AlertDialogTitle>
               <AlertDialogDescription>
-                “{deleteTarget?.title}” will be permanently deleted. Its criteria and any rubric grades connected to those criteria may also be deleted. Assignments using this rubric will be unlinked. This cannot be undone.
+                “{deleteTarget?.title}” will be permanently deleted. Its criteria and any rubric
+                grades connected to those criteria may also be deleted. Assignments using this
+                rubric will be unlinked. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

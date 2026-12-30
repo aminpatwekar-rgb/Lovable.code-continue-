@@ -101,9 +101,7 @@ function AttemptReview({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Attempt review</p>
-          <h3 className="mt-1 text-lg font-semibold">
-            {detail.data?.student_name ?? "Student"}
-          </h3>
+          <h3 className="mt-1 text-lg font-semibold">{detail.data?.student_name ?? "Student"}</h3>
           {detail.data && (
             <p className="text-sm text-muted-foreground">
               Attempt {detail.data.attempt.attempt_no} ·{" "}
@@ -281,20 +279,29 @@ function Page() {
   function validateAnswerKeys(items: QuestionDraft[]) {
     for (let i = 0; i < items.length; i += 1) {
       const q = items[i]!;
-      if (!q.prompt.trim()) throw new Error("Question " + (i + 1) + " is missing its question text.");
+      if (!q.prompt.trim())
+        throw new Error("Question " + (i + 1) + " is missing its question text.");
       if (!isAutoGraded(q.type)) continue;
       const correct = q.correct.filter(Boolean);
       if (!correct.length) {
-        throw new Error("Question " + (i + 1) + " needs a valid correct answer before the quiz can be saved or published.");
+        throw new Error(
+          "Question " +
+            (i + 1) +
+            " needs a valid correct answer before the quiz can be saved or published.",
+        );
       }
       if (q.type === "multi_select" && correct.length < 2) {
-        throw new Error("Question " + (i + 1) + " is Multiple correct and needs at least two correct options.");
+        throw new Error(
+          "Question " + (i + 1) + " is Multiple correct and needs at least two correct options.",
+        );
       }
       if (
         (q.type === "mcq" || q.type === "multi_select" || q.type === "true_false") &&
         correct.some((answer) => !q.options.includes(answer))
       ) {
-        throw new Error("Question " + (i + 1) + " has a correct answer that is not one of its options.");
+        throw new Error(
+          "Question " + (i + 1) + " has a correct answer that is not one of its options.",
+        );
       }
     }
   }
@@ -315,8 +322,7 @@ function Page() {
       await qc.invalidateQueries({ queryKey: ["quiz-review-attempts", quizId] });
       await qc.invalidateQueries({ queryKey: ["quiz-detail", quizId] });
     },
-    onError: (error: Error) =>
-      toast.error(error.message || "Could not assign this quiz again."),
+    onError: (error: Error) => toast.error(error.message || "Could not assign this quiz again."),
   });
 
   async function persistQuizDraft() {
@@ -465,7 +471,9 @@ function Page() {
         points: q.points,
       }));
       setQuestions((prev) => [...prev, ...added]);
-      setAiGeneratedIds((current) => new Set([...current, ...added.map((question) => question.id)]));
+      setAiGeneratedIds(
+        (current) => new Set([...current, ...added.map((question) => question.id)]),
+      );
       setApprovedAiIds((current) => {
         const next = new Set(current);
         for (const question of added) next.delete(question.id);
@@ -645,11 +653,13 @@ function Page() {
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">
-                  {pendingAiReviewCount} AI-generated question{pendingAiReviewCount === 1 ? "" : "s"} need review
+                  {pendingAiReviewCount} AI-generated question
+                  {pendingAiReviewCount === 1 ? "" : "s"} need review
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Check each question, options and answer key. Approve it only when you agree it is accurate.
-                  ONYX will not save or publish until every AI-generated question is approved.
+                  Check each question, options and answer key. Approve it only when you agree it is
+                  accurate. ONYX will not save or publish until every AI-generated question is
+                  approved.
                 </p>
               </div>
             </div>
@@ -668,9 +678,13 @@ function Page() {
               index={i}
               question={q}
               regenerating={regenIndex === i}
-              {...(aiGeneratedIds.has(q.id) ? {
-                aiReviewStatus: approvedAiIds.has(q.id) ? "approved" as const : "needs_review" as const,
-              } : {})}
+              {...(aiGeneratedIds.has(q.id)
+                ? {
+                    aiReviewStatus: approvedAiIds.has(q.id)
+                      ? ("approved" as const)
+                      : ("needs_review" as const),
+                  }
+                : {})}
               onApproveAiQuestion={() => approveAiQuestion(q.id)}
               onChange={(next) => {
                 setQuestions((prev) => prev.map((x, j) => (j === i ? next : x)));
@@ -741,10 +755,8 @@ function Page() {
               const graded = rows.filter((a) => a.score != null && a.max_score);
               const average = graded.length
                 ? Math.round(
-                    graded.reduce(
-                      (sum, a) => sum + percent(a.score ?? 0, a.max_score ?? 0),
-                      0,
-                    ) / graded.length,
+                    graded.reduce((sum, a) => sum + percent(a.score ?? 0, a.max_score ?? 0), 0) /
+                      graded.length,
                   )
                 : null;
 
@@ -785,10 +797,7 @@ function Page() {
                     <>
                       <div className="panel divide-y divide-border">
                         {(() => {
-                          const latestAttemptByStudent = new Map<
-                            string,
-                            (typeof rows)[number]
-                          >();
+                          const latestAttemptByStudent = new Map<string, (typeof rows)[number]>();
                           for (const attempt of rows) {
                             const latest = latestAttemptByStudent.get(attempt.student_id);
                             if (!latest || attempt.attempt_no > latest.attempt_no) {
@@ -810,10 +819,7 @@ function Page() {
                               (a.status !== "in_progress" || Boolean(a.locked_at));
 
                             return (
-                              <div
-                                key={a.id}
-                                className="flex flex-wrap items-center gap-3 p-4"
-                              >
+                              <div key={a.id} className="flex flex-wrap items-center gap-3 p-4">
                                 <button
                                   type="button"
                                   onClick={() => setSelectedAttemptId(a.id)}
@@ -837,9 +843,7 @@ function Page() {
                                     )}
                                   </div>
                                   <div className="flex items-center gap-3 text-sm">
-                                    <Badge
-                                      variant={a.status === "graded" ? "default" : "outline"}
-                                    >
+                                    <Badge variant={a.status === "graded" ? "default" : "outline"}>
                                       {a.status.replace("_", " ")}
                                     </Badge>
                                     <span className="tabular-nums font-medium">
@@ -890,6 +894,7 @@ function Page() {
         <TabsContent value="ai" className="mt-4">
           <div className="panel p-5">
             <AiGeneratorPanel
+              classId={quiz.data?.quiz.class_id}
               busy={aiGenerate.isPending}
               material={material}
               onMaterialChange={setMaterial}

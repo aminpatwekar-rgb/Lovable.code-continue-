@@ -330,6 +330,13 @@
       "when": 1798612330830,
       "tag": "0046_selected_classroom_integrity_and_private_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798624446642,
+      "tag": "0047_fix_assignment_insert_returning_read_guard",
+      "breakpoints": true
     }
   ]
 }

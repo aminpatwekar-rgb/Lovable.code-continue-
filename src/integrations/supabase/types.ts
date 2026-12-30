@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_credit_caps: {
+        Row: {
+          monthly_cap: number
+          owner_id: string
+          teacher_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          monthly_cap: number
+          owner_id: string
+          teacher_id: string
+        }
+        Update: {
+          monthly_cap?: number
+          owner_id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_credit_caps_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_credit_caps_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_detection_scans: {
         Row: {
           flagged: NonNullable<Json>
@@ -64,6 +98,9 @@ export type Database = {
       }
       ai_usage_ledger: {
         Row: {
+          acting_user_id: string | null
+          action: string | null
+          class_id: string | null
           created_at: string
           id: string
           input_tokens: number | null
@@ -75,10 +112,14 @@ export type Database = {
           settled_at: string | null
           status: string
           successful_questions: number
+          unit_cost: number | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          acting_user_id?: string | null
+          action?: string | null
+          class_id?: string | null
           created_at?: string
           id?: string
           input_tokens?: number | null
@@ -90,9 +131,13 @@ export type Database = {
           settled_at?: string | null
           status: string
           successful_questions?: number
+          unit_cost?: number | null
           user_id: string
         }
         Update: {
+          acting_user_id?: string | null
+          action?: string | null
+          class_id?: string | null
           created_at?: string
           id?: string
           input_tokens?: number | null
@@ -104,29 +149,36 @@ export type Database = {
           settled_at?: string | null
           status?: string
           successful_questions?: number
+          unit_cost?: number | null
           user_id?: string
         }
         Relationships: []
       }
       ai_usage_periods: {
         Row: {
+          allowance: number | null
           period_start: string
           reserved_questions: number
+          rollover: number
           updated_at: string
           used_questions: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          allowance?: number | null
           period_start: string
           reserved_questions?: number
+          rollover?: number
           updated_at?: string
           used_questions?: number
           user_id: string
         }
         Update: {
+          allowance?: number | null
           period_start?: string
           reserved_questions?: number
+          rollover?: number
           updated_at?: string
           used_questions?: number
           user_id?: string
@@ -999,6 +1051,33 @@ export type Database = {
             columns: ["institution_id"]
             isOneToOne: false
             referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handwriting_transcriptions: {
+        Row: {
+          created_at: string
+          file_id: string
+          result: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_id: string
+          result: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          file_id?: string
+          result?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handwriting_transcriptions_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: true
+            referencedRelation: "submission_files"
             referencedColumns: ["id"]
           },
         ]
@@ -2334,6 +2413,10 @@ export type Database = {
         Args: { _class_id: string; _new_teacher: string }
         Returns: undefined
       }
+      ai_credit_carry: {
+        Args: { _lim: number; _month: string; _pool: string }
+        Returns: number
+      }
       assert_assignment_upload_quota: {
         Args: { _object_name: string; _size: number }
         Returns: boolean
@@ -2403,6 +2486,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      get_ai_credit_summary: { Args: { _class_id?: string }; Returns: Json }
       get_class_roster: {
         Args: { _class_id: string }
         Returns: {
@@ -2583,6 +2667,10 @@ export type Database = {
         Args: { _code: string; _full_name: string }
         Returns: string
       }
+      reserve_ai_credits: {
+        Args: { _action: string; _class_id?: string; _units: number }
+        Returns: string
+      }
       reserve_ai_questions: { Args: { _requested: number }; Returns: string }
       respond_co_teacher_request: {
         Args: { _approve: boolean; _request_id: string }
@@ -2618,6 +2706,16 @@ export type Database = {
       }
       set_institution_plan: {
         Args: { _institution_id: string; _plan_code: string }
+        Returns: undefined
+      }
+      settle_ai_credits: {
+        Args: {
+          _actor: string
+          _ledger_id: string
+          _model?: string
+          _provider?: string
+          _units: number
+        }
         Returns: undefined
       }
       settle_ai_questions: {

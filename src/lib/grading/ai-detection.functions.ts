@@ -1,3 +1,4 @@
+import { reserveCredits } from "@/lib/ai/credits.server";
 import { geminiWithFallback, textModels } from "@/lib/ai/models";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createServerFn } from "@tanstack/react-start";
@@ -200,7 +201,16 @@ export const scanSubmissionsForAI = createServerFn({ method: "POST" })
           model: null,
         };
       } else {
+        let settle;
+        try {
+          settle = await reserveCredits(context, "ai_check", 1, classId);
+        } catch (error) {
+          outcomes.push({ submissionId: id, ok: false, error: (error as Error).message });
+          continue;
+        }
         const verdict = await askModel(text);
+        // Local indicators only: nothing is charged.
+        await settle(verdict ? 1 : 0, textModels()[0]);
         const score = blendScore(local.localScore, verdict?.score ?? null);
         const flagged = [...(verdict?.flagged ?? []), ...local.flagged]
           .filter((f, i, all) => all.findIndex((o) => o.text === f.text) === i)

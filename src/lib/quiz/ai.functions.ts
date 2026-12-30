@@ -1,3 +1,4 @@
+import { reserveCredits } from "@/lib/ai/credits.server";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
@@ -26,6 +27,7 @@ export type GeneratedQuestion = {
 };
 
 type GenerateInput = {
+  classId?: string | null;
   material: string;
   count: number;
   difficulty: "easy" | "medium" | "hard" | "mixed";
@@ -69,6 +71,7 @@ function validate(input: GenerateInput): GenerateInput {
     ? input.difficulty
     : "medium";
   return {
+    classId: typeof input.classId === "string" ? input.classId : null,
     material: material.slice(0, 60_000),
     count,
     difficulty,
@@ -543,25 +546,13 @@ export const generateQuizQuestions = createServerFn({ method: "POST" })
       throw new Error("Only teachers and admins can generate quiz questions.");
     }
 
-    const db = context.supabase as any;
-    const reservation = await db.rpc("reserve_ai_questions", { _requested: data.count });
-    if (reservation.error) throw new Error(reservation.error.message);
-    const ledgerId = reservation.data as string;
+    const settle = await reserveCredits(context, "quiz_question", data.count, data.classId);
     try {
       const questions = await generateQuestions(data);
-
-      const settled = await db.rpc("settle_ai_questions", {
-        _ledger_id: ledgerId,
-        _successful: questions.length,
-        _provider: "google-gemini-api",
-        _model: textModels()[0],
-        _input_tokens: null,
-        _output_tokens: null,
-      });
-      if (settled.error) throw new Error(settled.error.message);
+      await settle(questions.length, textModels()[0]);
       return { questions };
     } catch (error) {
-      await db.rpc("release_ai_questions", { _ledger_id: ledgerId });
+      await settle(0);
       throw error;
     }
   });
@@ -580,26 +571,14 @@ export const regenerateQuizQuestion = createServerFn({ method: "POST" })
       throw new Error("Only teachers and admins can generate quiz questions.");
     }
 
-    const db = context.supabase as any;
-    const reservation = await db.rpc("reserve_ai_questions", { _requested: 1 });
-    if (reservation.error) throw new Error(reservation.error.message);
-    const ledgerId = reservation.data as string;
+    const settle = await reserveCredits(context, "quiz_question", 1, data.classId);
     try {
       const [question] = await generateQuestions({ ...data, count: 1 });
       if (!question) throw new Error("Couldn't regenerate that question. Try again.");
-
-      const settled = await db.rpc("settle_ai_questions", {
-        _ledger_id: ledgerId,
-        _successful: 1,
-        _provider: "google-gemini-api",
-        _model: textModels()[0],
-        _input_tokens: null,
-        _output_tokens: null,
-      });
-      if (settled.error) throw new Error(settled.error.message);
+      await settle(1, textModels()[0]);
       return { question };
     } catch (error) {
-      await context.supabase.rpc("release_ai_questions", { _ledger_id: ledgerId });
+      await settle(0);
       throw error;
     }
   });

@@ -79,13 +79,13 @@ BEGIN
 END $$;
 
 -- _units = 0 releases the whole reservation.
-CREATE OR REPLACE FUNCTION public.settle_ai_credits(_ledger_id uuid, _units integer,
+CREATE OR REPLACE FUNCTION public.settle_ai_credits(_actor uuid, _ledger_id uuid, _units integer,
   _provider text DEFAULT NULL, _model text DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE l public.ai_usage_ledger%ROWTYPE; charge integer;
 BEGIN
   SELECT * INTO l FROM public.ai_usage_ledger
-    WHERE id = _ledger_id AND acting_user_id = auth.uid() FOR UPDATE;
+    WHERE id = _ledger_id AND acting_user_id = _actor FOR UPDATE;
   IF NOT FOUND OR l.status <> 'reserved' THEN RAISE EXCEPTION 'Invalid AI reservation'; END IF;
   charge := _units * l.unit_cost;
   IF _units IS NULL OR _units < 0 OR charge > l.requested_questions THEN RAISE EXCEPTION 'Invalid AI settlement'; END IF;
@@ -96,5 +96,25 @@ BEGIN
     status = CASE WHEN _units = 0 THEN 'released' ELSE 'settled' END,
     provider = _provider, model = _model, settled_at = now() WHERE id = _ledger_id;
 END $$;
-REVOKE ALL ON FUNCTION public.reserve_ai_credits(text,integer,uuid), public.settle_ai_credits(uuid,integer,text,text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.reserve_ai_credits(text,integer,uuid), public.settle_ai_credits(uuid,integer,text,text) TO authenticated;
+REVOKE ALL ON FUNCTION public.reserve_ai_credits(text,integer,uuid), public.settle_ai_credits(uuid,uuid,integer,text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reserve_ai_credits(text,integer,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.settle_ai_credits(uuid,uuid,integer,text,text) TO service_role;
+
+-- The older question functions must not be able to release or rewrite credit rows.
+CREATE OR REPLACE FUNCTION public.guard_ai_credit_rows() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.action IS NOT NULL AND auth.role() = 'authenticated' THEN RAISE EXCEPTION 'Invalid AI reservation'; END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER guard_ai_credit_rows BEFORE UPDATE ON public.ai_usage_ledger
+  FOR EACH ROW EXECUTE FUNCTION public.guard_ai_credit_rows();
+
+CREATE TABLE IF NOT EXISTS public.handwriting_transcriptions (
+  file_id uuid PRIMARY KEY REFERENCES public.submission_files(id) ON DELETE CASCADE,
+  result jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Server-only: the server function checks class access before reading or writing.
+ALTER TABLE public.handwriting_transcriptions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.handwriting_transcriptions FROM anon, authenticated;
+GRANT ALL ON public.handwriting_transcriptions TO service_role;

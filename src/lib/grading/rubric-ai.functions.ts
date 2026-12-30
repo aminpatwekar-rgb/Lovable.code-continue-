@@ -1,3 +1,4 @@
+import { reserveCredits } from "@/lib/ai/credits.server";
 import { geminiWithFallback, textModels } from "@/lib/ai/models";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -38,6 +39,8 @@ export const generateRubricWithAI = createServerFn({ method: "POST" })
     ].join("\n\n");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 90000);
+    const settle = await reserveCredits(context, "rubric_generate", 1);
+    try {
     let response: Response;
     try {
       response = await geminiWithFallback("rubric", textModels(), { method: "POST", signal: controller.signal, headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: "You are an expert educator and assessment designer. Generate valid, practical rubrics and reply with JSON only." }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }) });
@@ -74,5 +77,10 @@ export const generateRubricWithAI = createServerFn({ method: "POST" })
       c.levels.forEach((l: any) => { l.points = Math.min(c.max_points, Math.round(l.points / max * c.max_points * 2) / 2); });
       c.levels.sort((a: any, b: any) => b.points - a.points);
     });
+    await settle(1, textModels()[0]);
     return { title: String(parsed.title ?? "AI-generated rubric").trim().slice(0, 120) || "AI-generated rubric", description: String(parsed.description ?? "").trim().slice(0, 1000), criteria };
+    } catch (error) {
+      await settle(0);
+      throw error;
+    }
   });

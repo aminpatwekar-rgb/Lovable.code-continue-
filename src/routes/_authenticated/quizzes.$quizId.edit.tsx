@@ -442,6 +442,7 @@ function Page() {
     mutationFn: async (opts: GenerationOptions) =>
       generate({
         data: {
+          classId: quiz.data?.quiz.class_id ?? null,
           material: opts.material,
           attachments: opts.attachments,
           count: opts.count,
@@ -488,6 +489,7 @@ function Page() {
     try {
       const res = await regenerate({
         data: {
+          classId: quiz.data?.quiz.class_id ?? null,
           material,
           attachments,
           count: 1,

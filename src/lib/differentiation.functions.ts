@@ -1,3 +1,4 @@
+import { reserveCredits } from "@/lib/ai/credits.server";
 import { geminiWithFallback, visionModels } from "@/lib/ai/models";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -400,11 +401,11 @@ export type HandwritingAnalysis = {
 
 export const analyzeHandwritingFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { fileId: string }) => {
+  .inputValidator((input: { fileId: string; force?: boolean }) => {
     if (!input?.fileId || typeof input.fileId !== "string") {
       throw new Error("A valid submission file is required.");
     }
-    return { fileId: input.fileId };
+    return { fileId: input.fileId, force: input.force === true };
   })
   .handler(async ({ data, context }): Promise<HandwritingAnalysis> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -485,6 +486,13 @@ export const analyzeHandwritingFile = createServerFn({ method: "POST" })
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45_000);
+    const store = (supabaseAdmin as any).from("handwriting_transcriptions");
+    if (!data.force) {
+      const saved = await store.select("result").eq("file_id", file.id).maybeSingle();
+      if (saved.data) return saved.data.result as HandwritingAnalysis;
+    }
+    const settle = await reserveCredits(context, "handwriting_transcribe", 1, assignment.class_id);
+    try {
     let response: Response;
     try {
       response = await geminiWithFallback("handwriting", visionModels(),
@@ -550,5 +558,12 @@ export const analyzeHandwritingFile = createServerFn({ method: "POST" })
     const confidence = parsed["confidence"] === "high" || parsed["confidence"] === "medium" ? parsed["confidence"] : "low";
     if (!transcription) throw new Error("No handwriting could be transcribed from this image.");
 
-    return { transcription, unclearSegments, observations, confidence };
+    const result = { transcription, unclearSegments, observations, confidence } as HandwritingAnalysis;
+    await (supabaseAdmin as any).from("handwriting_transcriptions").upsert({ file_id: file.id, result });
+    await settle(1, visionModels()[0]);
+    return result;
+    } catch (error) {
+      await settle(0);
+      throw error;
+    }
   });

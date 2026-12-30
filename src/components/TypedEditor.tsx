@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MathEditor } from "@/components/math/MathEditor";
+import { ProxiedFileImage } from "@/components/grading/useProxiedFileUrl";
 import { DockedMathBar } from "@/components/math/DockedMathBar";
 import {
   RichMathEditor,
@@ -423,8 +424,8 @@ export function TypedEditor({
         <div className="space-y-3">
           {blocks.map((b, i) => (
             <div key={b.id} className="panel flex gap-3 p-3">
-              <img
-                src={b.url}
+              <ProxiedFileImage
+                fileId={b.id}
                 alt={b.caption || "Inserted illustration"}
                 className="size-24 rounded-md object-cover"
               />

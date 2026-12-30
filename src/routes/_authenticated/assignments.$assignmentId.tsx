@@ -1,6 +1,5 @@
 import { RevisionRecorder, TypingMeter, saveTypingStats, JUMP_LIMIT } from "@/lib/writing-insights";
 import { emailSubmissionReceived } from "@/lib/notify-email.functions";
-import { submissionFileLink } from "@/lib/submission-file-links";
 import { compressImage, MAX_RAW_BYTES } from "@/lib/image-compression";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,12 +9,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Download, FileUp, Loader2, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { fetchProfileSummaries } from "@/lib/profile-summaries";
 import { useViewRole } from "@/lib/viewRole";
 import { daysLate, formatDue, type SubmissionStatus } from "@/lib/assignments";
 import { SPRING_PRESS, getPressProps } from "@/lib/motionPresets";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AssignmentAttachments } from "@/components/AssignmentAttachments";
 import { TypedEditor, type ImageBlock } from "@/components/TypedEditor";
+import { FilePreviewDialog, type PreviewableFile } from "@/components/grading/FilePreviewDialog";
+import { ProxiedFileImage } from "@/components/grading/useProxiedFileUrl";
 import { RenderMathText } from "@/components/math/RenderMathText";
 import { AssignmentActions, type AssignmentRow } from "@/components/AssignmentActions";
 import { Button } from "@/components/ui/button";
@@ -229,12 +231,22 @@ function TeacherView({ assignmentId, maxMarks }: { assignmentId: string; maxMark
       const { data, error } = await supabase
         .from("submissions")
         .select(
-          "id, status, is_late, marks_awarded, submitted_at, paste_violation_count, student_id, profiles!submissions_student_profile_fkey(full_name)",
+          "id, status, is_late, marks_awarded, submitted_at, paste_violation_count, student_id",
         )
         .eq("assignment_id", assignmentId)
         .order("submitted_at", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      const rows = data ?? [];
+      const names = new Map(
+        (await fetchProfileSummaries(rows.map((s) => s.student_id))).map((p) => [
+          p.id,
+          p.full_name,
+        ]),
+      );
+      return rows.map((s) => {
+        const fullName = names.get(s.student_id);
+        return { ...s, profiles: fullName === undefined ? null : { full_name: fullName } };
+      });
     },
   });
 
@@ -347,6 +359,7 @@ function StudentSubmission({
   const textRef = useRef("");
   const [uploading, setUploading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [previewFile, setPreviewFile] = useState<PreviewableFile | null>(null);
   const [draftSaveState, setDraftSaveState] = useState<
     "idle" | "pending" | "saving" | "saved" | "error"
   >("idle");
@@ -377,12 +390,7 @@ function StudentSubmission({
         .eq("submission_id", sub.id)
         .order("page_order", { ascending: true });
       if (filesError) throw filesError;
-      const signed = await Promise.all(
-        (files ?? []).map(async (f) => {
-          return { ...f, url: await submissionFileLink(f.storage_path) };
-        }),
-      );
-      return { sub, files: signed };
+      return { sub, files: (files ?? []).map((file) => ({ ...file, url: "" })) };
     },
   });
 
@@ -633,11 +641,10 @@ function StudentSubmission({
       }
       throw rowErr;
     }
-    const url = await submissionFileLink(path);
     return {
       id: row.id,
       path,
-      url,
+      url: "",
       file_name: file.name,
       mime_type: file.type,
     };
@@ -898,26 +905,30 @@ function StudentSubmission({
               {pages.map((p, i) => (
                 <div key={p.id} className="min-w-0 overflow-hidden rounded-lg border border-border">
                   {isPhotoFile(p) ? (
-                    <a href={p.url} target="_blank" rel="noreferrer" className="block">
-                      <img
-                        src={p.url}
+                    <button
+                      type="button"
+                      onClick={() => setPreviewFile(p)}
+                      aria-label={`Preview ${p.file_name || "uploaded photo"}`}
+                      className="block w-full"
+                    >
+                      <ProxiedFileImage
+                        fileId={p.id}
                         alt={p.file_name || "Uploaded photo"}
                         className="max-h-96 w-full bg-muted/20 object-contain"
                       />
-                    </a>
+                    </button>
                   ) : (
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex min-h-24 items-center gap-3 p-4 hover:bg-accent/30"
+                    <button
+                      type="button"
+                      onClick={() => setPreviewFile(p)}
+                      className="flex min-h-24 w-full items-center gap-3 p-4 text-left hover:bg-accent/30"
                     >
                       <FileUp className="size-6 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1 break-words text-sm font-medium">
                         {p.file_name}
                       </span>
                       <Download className="size-4 shrink-0 text-muted-foreground" />
-                    </a>
+                    </button>
                   )}
                   <p className="break-words px-3 py-2 text-xs text-muted-foreground">
                     {p.file_name || (isPhotoFile(p) ? "Photo " + (i + 1) : "Uploaded file")}
@@ -987,26 +998,30 @@ function StudentSubmission({
                     className="panel relative overflow-hidden p-0"
                   >
                     {isPhotoFile(p) ? (
-                      <a href={p.url} target="_blank" rel="noreferrer" className="block">
-                        <img
-                          src={p.url}
+                      <button
+                        type="button"
+                        onClick={() => setPreviewFile(p)}
+                        aria-label={`Preview ${p.file_name || "uploaded photo"}`}
+                        className="block w-full"
+                      >
+                        <ProxiedFileImage
+                          fileId={p.id}
                           alt={p.file_name || "Uploaded photo"}
                           className="aspect-[3/4] w-full bg-muted/20 object-contain"
                         />
-                      </a>
+                      </button>
                     ) : (
-                      <a
-                        href={p.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center hover:bg-accent/30"
+                      <button
+                        type="button"
+                        onClick={() => setPreviewFile(p)}
+                        className="flex min-h-40 w-full flex-col items-center justify-center gap-3 p-4 text-center hover:bg-accent/30"
                       >
                         <FileUp className="size-8 text-muted-foreground" />
                         <span className="w-full break-words text-sm font-medium">
                           {p.file_name}
                         </span>
                         <span className="text-xs text-muted-foreground">Open file</span>
-                      </a>
+                      </button>
                     )}
                     <div className="flex items-center justify-between px-2 py-1.5 text-xs">
                       <span className="min-w-0 truncate text-muted-foreground">
@@ -1062,6 +1077,7 @@ function StudentSubmission({
           </div>
         </Tabs>
       )}
+      <FilePreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} />
     </section>
   );
 }

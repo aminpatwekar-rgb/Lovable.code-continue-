@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProfileEmails } from "@/lib/profile-emails";
+import { fetchProfileSummaries } from "@/lib/profile-summaries";
 
 import { useAuth } from "@/lib/auth";
 import { useViewRole } from "@/lib/viewRole";
@@ -69,18 +70,20 @@ function ReviewSubmission() {
     queryFn: async () => {
       const { data: subRow, error } = await supabase
         .from("submissions")
-        .select(
-          "*, profiles!submissions_student_profile_fkey(full_name), assignments(id, title, max_marks, class_id)",
-        )
+        .select("*, assignments(id, title, max_marks, class_id)")
         .eq("id", submissionId)
         .maybeSingle();
       if (error) throw error;
       if (!subRow) return null;
-      const emails = await fetchProfileEmails([subRow.student_id]);
+      const [summaries, emails] = await Promise.all([
+        fetchProfileSummaries([subRow.student_id]),
+        fetchProfileEmails([subRow.student_id]),
+      ]);
+      const fullName = summaries[0]?.full_name;
       const sub = {
         ...subRow,
-        profiles: subRow.profiles
-          ? { ...subRow.profiles, email: emails.get(subRow.student_id) ?? null }
+        profiles: fullName
+          ? { full_name: fullName, email: emails.get(subRow.student_id) ?? null }
           : null,
       };
 

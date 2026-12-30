@@ -136,7 +136,7 @@ CREATE OR REPLACE FUNCTION public.selected_created_at_guard()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = public
-AS $
+AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
     NEW.created_at := clock_timestamp();
@@ -145,7 +145,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.selected_created_at_guard() FROM PUBLIC, anon, authenticated;
 
 -- Discussion creation dates come from the database clock and cannot be rewritten.
@@ -283,7 +283,7 @@ GRANT EXECUTE ON FUNCTION public.get_my_submission(uuid, uuid) TO authenticated,
 -- by direct Data API reads. Restore SELECT on every existing column except join_code.
 REVOKE SELECT ON TABLE public.classes FROM PUBLIC, anon, authenticated;
 REVOKE SELECT (join_code) ON TABLE public.classes FROM PUBLIC, anon, authenticated;
-DO $
+DO $$
 DECLARE
   readable_columns text;
 BEGIN
@@ -303,7 +303,7 @@ BEGIN
     readable_columns
   );
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.get_class_join_code(_class_id uuid)
 RETURNS text

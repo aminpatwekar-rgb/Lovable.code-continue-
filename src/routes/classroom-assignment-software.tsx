@@ -120,10 +120,7 @@ function ClassroomAssignmentSoftwarePage() {
                 className="group rounded-xl border border-border p-5 transition-colors hover:border-foreground/40"
               >
                 <h3 className="text-base font-semibold text-foreground">
-                  <Link
-                    to={g.to}
-                    className="flex items-center justify-between hover:text-primary"
-                  >
+                  <Link to={g.to} className="flex items-center justify-between hover:text-primary">
                     <span>{g.title}</span>
                     <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                   </Link>
@@ -140,9 +137,9 @@ function ClassroomAssignmentSoftwarePage() {
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
             Run a single classroom free on SPARK, scale up with CORE or ORBIT, or roll ONYX out
-            across departments with separate teacher and student join links. Learn more{" "}
+            across departments with separate teacher and student join links. Read{" "}
             <Link to="/about" className="font-medium text-primary hover:underline">
-              about ONYX
+              who operates ONYX
             </Link>{" "}
             or{" "}
             <Link to="/contact" className="font-medium text-primary hover:underline">

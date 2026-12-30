@@ -48,7 +48,9 @@ function AboutPage() {
     <PublicLayout>
       <article className="mx-auto max-w-3xl">
         <p className="text-sm font-medium text-primary">Online Network for Yielding Xcellence</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">About ONYX</h1>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+          About ONYX — Assignment software built for honest student work
+        </h1>
         <p className="mt-5 text-lg leading-7 text-muted-foreground">
           ONYX (official website{" "}
           <Link to="/" className="font-medium text-primary hover:underline">

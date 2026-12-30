@@ -129,9 +129,7 @@ function WritingReplayPage() {
         </section>
 
         <section className="border-t border-border py-10">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Part of one grading workflow
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Part of one grading workflow</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
             Writing replay sits right inside the same grading screen where you review{" "}
             <Link to="/handwritten-grading" className="font-medium text-primary hover:underline">
@@ -142,9 +140,9 @@ function WritingReplayPage() {
             <Link to="/pricing" className="font-medium text-primary hover:underline">
               pricing page
             </Link>{" "}
-            or learn more{" "}
+            or read{" "}
             <Link to="/about" className="font-medium text-primary hover:underline">
-              about ONYX
+              who operates ONYX and how our platform works
             </Link>
             .
           </p>

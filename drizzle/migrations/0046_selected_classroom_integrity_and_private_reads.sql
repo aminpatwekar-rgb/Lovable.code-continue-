@@ -1,3 +1,19 @@
+-- Ensure callers are not suspended before using sensitive classroom operations.
+CREATE OR REPLACE FUNCTION public._caller_is_active()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT COALESCE(
+    (SELECT p.is_active FROM public.profiles p WHERE p.id = auth.uid()),
+    false
+  );
+$$;
+REVOKE EXECUTE ON FUNCTION public._caller_is_active() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public._caller_is_active() TO authenticated, service_role;
+
 -- Badge recipients must be someone other than the caller, including platform administrators.
 DROP POLICY IF EXISTS "student badges insert" ON public.student_badges;
 CREATE POLICY "student badges insert" ON public.student_badges
@@ -5,7 +21,7 @@ FOR INSERT TO authenticated
 WITH CHECK (
   student_id <> (SELECT auth.uid())
   AND (
-    public._has_role_any((SELECT auth.uid()), 'admin')
+    (public._caller_is_active() AND public.has_role((SELECT auth.uid()), 'admin'::public.app_role))
     OR (
       awarded_by = (SELECT auth.uid())
       AND class_id IS NOT NULL
@@ -115,6 +131,23 @@ CREATE TRIGGER selected_assignment_rubric_owner
 BEFORE INSERT OR UPDATE ON public.assignments
 FOR EACH ROW EXECUTE FUNCTION public.selected_assignment_rubric_owner_guard();
 
+-- Shared database-clock guard used for immutable creation timestamps.
+CREATE OR REPLACE FUNCTION public.selected_created_at_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.created_at := clock_timestamp();
+  ELSE
+    NEW.created_at := OLD.created_at;
+  END IF;
+  RETURN NEW;
+END;
+$;
+REVOKE ALL ON FUNCTION public.selected_created_at_guard() FROM PUBLIC, anon, authenticated;
+
 -- Discussion creation dates come from the database clock and cannot be rewritten.
 DROP TRIGGER IF EXISTS selected_discussion_created_at ON public.class_discussions;
 CREATE TRIGGER selected_discussion_created_at
@@ -143,13 +176,13 @@ BEGIN
   IF r.id IS NULL THEN RAISE EXCEPTION 'Request not found'; END IF;
 
   SELECT teacher_id, name INTO owner, cname FROM public.classes WHERE id = r.class_id;
-  IF NOT (owner = uid OR public._has_role_any(uid, 'admin')) THEN
+  IF NOT (owner = uid OR public.has_role(uid, 'admin'::public.app_role)) THEN
     RAISE EXCEPTION 'Only the class owner can respond to co-teacher requests';
   END IF;
   IF r.status <> 'pending' THEN RAISE EXCEPTION 'This request has already been handled'; END IF;
 
   IF _approve THEN
-    IF NOT (public._has_role_any(r.user_id, 'teacher') OR public._has_role_any(r.user_id, 'admin')) THEN
+    IF NOT (public.has_role(r.user_id, 'teacher'::public.app_role) OR public.has_role(r.user_id, 'admin'::public.app_role)) THEN
       RAISE EXCEPTION 'This user is no longer a teacher';
     END IF;
     INSERT INTO public.class_members (class_id, student_id, full_name, member_role)
@@ -178,7 +211,7 @@ CREATE POLICY sub_read ON public.submissions
 FOR SELECT TO authenticated
 USING (
   public.is_assignment_owner(assignment_id, (SELECT auth.uid()))
-  OR public._has_role_any((SELECT auth.uid()), 'admin')
+  OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role)
   OR EXISTS (
     SELECT 1
     FROM public.assignments a
@@ -246,9 +279,31 @@ GRANT EXECUTE ON FUNCTION public.get_my_submission(uuid, uuid) TO authenticated,
 
 -- Keep the class code out of every direct authenticated table read. Owners and platform
 -- administrators use this checked function instead; join_class_by_code remains server-side.
-REVOKE SELECT ON public.classes FROM authenticated;
-GRANT SELECT (id, teacher_id, name, section, subject, description, archived, created_at, updated_at, banner_url, department_id, institution_id)
-ON public.classes TO authenticated;
+-- Remove table-wide and inherited SELECT access so join_code cannot be exposed
+-- by direct Data API reads. Restore SELECT on every existing column except join_code.
+REVOKE SELECT ON TABLE public.classes FROM PUBLIC, anon, authenticated;
+REVOKE SELECT (join_code) ON TABLE public.classes FROM PUBLIC, anon, authenticated;
+DO $
+DECLARE
+  readable_columns text;
+BEGIN
+  SELECT string_agg(format('%I', column_name), ', ' ORDER BY ordinal_position)
+  INTO readable_columns
+  FROM information_schema.columns
+  WHERE table_schema = 'public'
+    AND table_name = 'classes'
+    AND column_name <> 'join_code';
+
+  IF readable_columns IS NULL THEN
+    RAISE EXCEPTION 'No readable columns found for public.classes';
+  END IF;
+
+  EXECUTE format(
+    'GRANT SELECT (%s) ON TABLE public.classes TO authenticated',
+    readable_columns
+  );
+END;
+$;
 
 CREATE OR REPLACE FUNCTION public.get_class_join_code(_class_id uuid)
 RETURNS text
@@ -266,7 +321,7 @@ BEGIN
   SELECT c.join_code INTO code
   FROM public.classes c
   WHERE c.id = _class_id
-    AND (c.teacher_id = auth.uid() OR public._has_role_any(auth.uid(), 'admin'));
+    AND (c.teacher_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
   IF code IS NULL THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE = '42501'; END IF;
   RETURN code;
 END;

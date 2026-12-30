@@ -66,6 +66,7 @@ export function PricingTable() {
           </a>
         </Button>
       </div>
+      <p className="mt-5 text-sm font-medium">All prices include GST.</p>
       <p className="mt-5 text-sm leading-6 text-muted-foreground">
         Unlimited assignments and manual quizzes on every tier. Paid plans are purchased after
         sign-in through Razorpay; each verified purchase gives you 30 days of access, with no

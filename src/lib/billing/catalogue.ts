@@ -34,6 +34,7 @@ export const plans: Plan[] = [
     storage: storageLabel(catalogueLimits.spark.storageBytes),
     ai: "10 AI quiz questions/month",
     features: [
+      "Paste-locked assignments",
       "Unlimited manual assignments",
       "Unlimited manual quizzes",
       "Core submissions, grading and feedback",
@@ -120,7 +121,7 @@ export const plans: Plan[] = [
     code: "orbit",
     name: "ORBIT",
     price: 2499,
-    description: "For larger teams, departments, and proctored quizzes",
+    description: "For larger teams, departments, and quiz lockdown",
     classes: "10 classes",
     students: `${catalogueLimits.orbit.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.orbit.storageBytes),
@@ -129,7 +130,7 @@ export const plans: Plan[] = [
       "Everything in CORE",
       "Advanced grading and rubric grading",
       "Attendance and classroom management tools",
-      "Quiz controls and proctoring features",
+      "Quiz controls and quiz lockdown",
       "Advanced analytics, progress reports and CSV import",
       "Institution workspace: join links, departments and classes",
       "AI check on the submissions you choose",
@@ -142,8 +143,7 @@ export const plans: Plan[] = [
       },
       {
         title: "10 GB cloud storage",
-        description:
-          "10 GB for course resources, assignment attachments, and student submissions.",
+        description: "10 GB for course resources, assignment attachments, and student submissions.",
       },
       {
         title: "200 AI quiz questions/month",
@@ -163,13 +163,12 @@ export const plans: Plan[] = [
           "Access expanded quiz settings and assessment controls where supported in ONYX.",
       },
       {
-        title: "Proctoring features",
-        description: "Access the plan's proctoring-oriented quiz controls where supported in ONYX.",
+        title: "Quiz lockdown",
+        description: "Use quiz lockdown controls where supported in ONYX.",
       },
       {
         title: "Advanced analytics and progress reports",
-        description:
-          "View class analytics and generate progress reports for students and classes.",
+        description: "View class analytics and generate progress reports for students and classes.",
       },
       {
         title: "CSV import",

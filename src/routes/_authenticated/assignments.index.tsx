@@ -152,14 +152,32 @@ function AssignmentsInner() {
             .order("due_date", { ascending: true })
         : { data: [], error: null };
       if (assignmentsError) throw assignmentsError;
-      const { data: subs, error: submissionsError } = await supabase
-        .from("submissions")
-        .select("assignment_id, status, is_late")
-        .eq("student_id", user!.id);
-      if (submissionsError) throw submissionsError;
+      const submissions = await Promise.all(
+        (data ?? []).map(async (assignment) => {
+          const { data: submission, error } = await supabase.rpc("get_my_submission", {
+            _assignment_id: assignment.id,
+          });
+          if (error) throw error;
+          if (!submission) return null;
+          const row = submission as unknown as {
+            assignment_id: string;
+            status: string;
+            is_late: boolean;
+          };
+          return {
+            assignment_id: row.assignment_id,
+            status: row.status,
+            is_late: row.is_late,
+          };
+        }),
+      );
       return {
         list: data ?? [],
-        byAssignment: new Map((subs ?? []).map((s) => [s.assignment_id, s])),
+        byAssignment: new Map(
+          submissions
+            .filter((submission): submission is NonNullable<typeof submission> => submission !== null)
+            .map((submission) => [submission.assignment_id, submission]),
+        ),
       };
     },
   });

@@ -337,6 +337,13 @@
       "when": 1798624446642,
       "tag": "0047_fix_assignment_insert_returning_read_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798784873767,
+      "tag": "0048_selected_resource_invite_quiz_and_event_integrity",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Selected January 1 classroom security findings
+- [x] Apply removed-file visibility, transferred invitation, archived quiz, copy-count and comment-clock protections
+- [x] Exercise isolated regression tests (12 passed) and compilation; update only selected finding statuses
+
 ## Selected December 29 class, submission and profile findings
 - [x] Bind quiz incidents, calendar events, attendance and submission files to their actual class or owner
 - [x] Protect locked submission files, suspended-account edits, private profile fields and authoritative timestamps

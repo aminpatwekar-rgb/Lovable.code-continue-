@@ -751,10 +751,6 @@ function StudentSubmission({
       await supabase
         .from("paste_violations")
         .insert({ submission_id: submissionId, student_id: userId, kind });
-      await supabase
-        .from("submissions")
-        .update({ paste_violation_count: violations + 1 })
-        .eq("id", submissionId);
     } catch {
       /* non-blocking */
     }
@@ -779,7 +775,6 @@ function StudentSubmission({
           typed_content: activeMode === "typed" ? text : null,
           typed_blocks: blocks.map((b, i) => ({ path: b.path, caption: b.caption, order: i })),
           mode: activeMode,
-          paste_violation_count: violations,
           ...(submit
             ? {
                 status: isLate ? ("late" as const) : ("submitted" as const),

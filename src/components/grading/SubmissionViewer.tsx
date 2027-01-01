@@ -49,7 +49,7 @@ function HandwritingAssist({ file }: { file: ViewerFile }) {
         )}
         {mutation.isPending ? "Transcribing…" : "Assist with transcription"}
       </Button>
-      <p className="mt-1 text-xs text-muted-foreground">2 credits. Saved results are free.</p>
+      <p className="mt-1 text-xs text-muted-foreground">3 credits. Saved results are free.</p>
       {mutation.data && (
         <Button
           type="button"
@@ -58,7 +58,7 @@ function HandwritingAssist({ file }: { file: ViewerFile }) {
           disabled={mutation.isPending}
           onClick={() => mutation.mutate(true)}
         >
-          Re-transcribe (2 credits)
+          Re-transcribe (3 credits)
         </Button>
       )}
       <p className="text-xs text-muted-foreground">

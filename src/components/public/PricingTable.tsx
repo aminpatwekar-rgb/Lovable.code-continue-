@@ -56,8 +56,8 @@ export function PricingTable() {
         <div>
           <h3 className="text-xl font-semibold">APEX · Bespoke</h3>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Custom capacity, onboarding, branding, and integrations for a whole school or college.
-            Scope and pricing are agreed directly.
+            Includes a default allowance of 2,000 AI credits/month, plus custom capacity, onboarding,
+            branding, and integrations for a whole school or college. Scope and pricing are agreed directly.
           </p>
         </div>
         <Button asChild variant="outline">

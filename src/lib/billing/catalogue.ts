@@ -52,7 +52,7 @@ export const plans: Plan[] = [
       },
       {
         title: "30 AI credits/month",
-        description: "Use AI-assisted quiz generation for up to 10 generated questions each month.",
+        description: "Quiz generation costs 1 credit per generated question. Unused SPARK credits do not roll over.",
       },
       {
         title: "Unlimited manual assignments",
@@ -103,7 +103,7 @@ export const plans: Plan[] = [
       },
       {
         title: "150 AI credits/month",
-        description: "Used for AI quiz questions (1 each), rubrics, writing checks and handwriting (2 each).",
+        description: "Quiz questions cost 1 credit each; rubric generation and AI writing checks cost 2 credits each; handwriting transcription costs 3 credits. Re-viewing saved transcriptions is free. Unused CORE credits do not roll over.",
       },
       {
         title: "Everything in SPARK",
@@ -125,7 +125,7 @@ export const plans: Plan[] = [
     classes: "10 classes",
     students: `${catalogueLimits.orbit.studentsPerClass} students/class`,
     storage: storageLabel(catalogueLimits.orbit.storageBytes),
-    ai: "600 AI credits/month",
+    ai: "900 AI credits/month · up to 300 rollover credits",
     features: [
       "Everything in CORE",
       "Advanced grading and rubric grading",
@@ -134,6 +134,8 @@ export const plans: Plan[] = [
       "Advanced analytics, progress reports and CSV import",
       "Institution workspace: join links, departments and classes",
       "AI-writing check: a signal for the teacher, not proof",
+      "AI costs: quiz questions 1 credit, rubrics and AI writing checks 2 credits, handwriting 3 credits",
+      "Shared AI credit pool for approved co-teachers",
     ],
     featured: true,
     details: [
@@ -146,8 +148,12 @@ export const plans: Plan[] = [
         description: "10 GB for course resources, assignment attachments, and student submissions.",
       },
       {
-        title: "600 AI credits/month",
-        description: "Used for AI quiz questions (1 each), rubrics, writing checks and handwriting (2 each).",
+        title: "900 AI credits/month · up to 300 rollover credits",
+        description: "Quiz questions cost 1 credit each; rubric generation and AI writing checks cost 2 credits each; handwriting transcription costs 3 credits. Re-viewing saved transcriptions is free. No more than 300 unused credits roll over.",
+      },
+      {
+        title: "Shared co-teacher AI credit pool",
+        description: "Approved co-teachers in ORBIT classes draw from the class owner’s shared monthly AI credit pool. The owner can still set optional per-co-teacher monthly spending caps.",
       },
       {
         title: "Advanced grading and rubrics",
@@ -194,6 +200,10 @@ export const plans: Plan[] = [
 ];
 
 export const apexDetails: FeatureDetail[] = [
+  {
+    title: "2,000 AI credits/month default",
+    description: "APEX includes a default allowance of 2,000 AI credits per month; the final institutional agreement can define the deployment scope.",
+  },
   {
     title: "Institution-wide deployment",
     description:

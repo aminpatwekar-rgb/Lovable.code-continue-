@@ -115,6 +115,7 @@ export function BusinessModelPlans() {
                 "Custom branding and domain",
                 "Institutional onboarding and oversight",
                 "Tailored integrations and support",
+                "2,000 AI credits/month default",
               ].map((feature) => (
                 <li key={feature} className="flex gap-2">
                   <Check className="mt-0.5 size-4 shrink-0 text-primary" />

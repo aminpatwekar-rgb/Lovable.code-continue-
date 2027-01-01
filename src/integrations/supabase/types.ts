@@ -2365,6 +2365,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _caller_admins_department: {
+        Args: { _department_id: string }
+        Returns: boolean
+      }
+      _caller_has_feature: { Args: { _key: string }; Returns: boolean }
+      _caller_has_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
+      }
       _caller_is_active: { Args: Record<PropertyKey, never>; Returns: boolean }
       _can_manage_institution: {
         Args: { _institution_id: string }

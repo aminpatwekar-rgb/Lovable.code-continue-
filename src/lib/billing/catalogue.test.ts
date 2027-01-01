@@ -20,7 +20,7 @@ describe("approved ONYX display catalogue", () => {
     const core = plans.find(({ code }) => code === "core");
     const orbit = plans.find(({ code }) => code === "orbit");
     const coreCredits = core?.details.find(({ title }) => title === "150 AI credits/month")?.description;
-    expect(coreCredits).toContain("quiz questions cost 1 credit each");
+    expect(coreCredits).toContain("Quiz questions cost 1 credit each");
     expect(coreCredits).toContain("rubric generation and AI writing checks cost 2 credits each");
     expect(coreCredits).toContain("handwriting transcription costs 3 credits");
     expect(coreCredits).toContain("Re-viewing saved transcriptions is free");
